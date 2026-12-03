@@ -1,4 +1,5 @@
-"""``kobi importar``: importa, só lendo os originais, o conhecimento do Jarvis e do Safra para o banco do Kobi."""
+"""``kobi importar``: importa, só lendo os originais, o conhecimento do Jarvis (atual e original) e do Safra para o
+banco do Kobi."""
 from __future__ import annotations
 
 import argparse
@@ -15,10 +16,13 @@ from ..core.config import load_settings
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="kobi importar", description=(
         "Importa, só lendo os originais, a memória, as preferências, os projetos, as conversas e as atividades do "
-        "Jarvis e do Safra para o banco central do Kobi. Sem --aplicar, só simula e mostra o relatório."))
+        "Jarvis (atual e original) e do Safra para o banco central do Kobi. Sem --aplicar, só simula e mostra o "
+        "relatório."))
     parser.add_argument("--jarvis", type=Path, help="banco do Jarvis (ultron.sqlite3)")
+    parser.add_argument("--jarvis-original", type=Path, dest="jarvis_original",
+                        help="banco do Jarvis original (assistant.sqlite3)")
     parser.add_argument("--safra", type=Path, help="banco do Safra (safra.sqlite3)")
-    parser.add_argument("--detectar", action="store_true", help="usa os locais padrão dos dois bancos, se existirem")
+    parser.add_argument("--detectar", action="store_true", help="usa os locais padrão dos três bancos, se existirem")
     parser.add_argument("--aplicar", action="store_true", help="grava de verdade (faz backup do banco do Kobi antes)")
     parser.add_argument("--relatorio", type=Path, help="salva o relatório em JSON")
     args = parser.parse_args(argv)
@@ -31,12 +35,14 @@ def main(argv: list[str]) -> int:
 
     chosen: list[tuple[str, Path]] = []
     defaults = default_sources(dict(os.environ), Path.home()) if args.detectar else {}
-    for origin in ("jarvis", "safra"):
-        path = getattr(args, origin) or defaults.get(origin)
-        if path is not None and (getattr(args, origin) or path.is_file()):
-            chosen.append((origin, path))
+    # o Jarvis atual antes do original: na preferência que divergir, o valor mais recente fica e o antigo vira conflito
+    for kind, option in (("jarvis", "jarvis"), ("jarvis-original", "jarvis_original"), ("safra", "safra")):
+        given = getattr(args, option)
+        path = given or defaults.get(kind)
+        if path is not None and (given or path.is_file()):
+            chosen.append((kind, path))
     if not chosen:
-        print("Nada a importar: indique --jarvis e/ou --safra, ou use --detectar.", file=sys.stderr)
+        print("Nada a importar: indique --jarvis, --jarvis-original e/ou --safra, ou use --detectar.", file=sys.stderr)
         return 2
     try:
         settings = load_settings()

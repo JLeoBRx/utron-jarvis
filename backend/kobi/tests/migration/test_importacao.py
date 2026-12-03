@@ -2,7 +2,8 @@
 com conflitos registrados e sem tocar nos originais.
 
 Os bancos de ensaio do Jarvis usam o esquema real (jarvis_esquema_v7.sql, gerado pelas migrações do próprio Jarvis);
-o do Safra é criado pelas migrações 0001 e 0002 com o nome de dono que o Safra usava.
+o do Jarvis original repete as tabelas criadas pelo código dele (memory.py, memory_engine.py, memory_v2.py e
+learning_engine.py); o do Safra é criado pelas migrações 0001 e 0002 com o nome de dono que o Safra usava.
 """
 from __future__ import annotations
 
@@ -69,6 +70,53 @@ def make_jarvis(path: Path) -> Path:
                 (json.dumps({"url": "https://exemplo.test", "token": "abcdef123456"}),))
     con.execute("INSERT INTO noctario_runs(id, started, finished, duration_s, result, source, params, crossings, losses, samples, summary) "
                 "VALUES (1, ?, ?, 12.5, 'ok', 'teste', '{}', 3, 0, 100, '{}')", (t, t + 12))
+    con.commit()
+    con.close()
+    return path
+
+
+ORIGINAL_BASE = (
+    "CREATE TABLE memories (subject TEXT PRIMARY KEY, fact TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+    "CREATE TABLE preferences (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE automations (name TEXT PRIMARY KEY, trigger_text TEXT NOT NULL UNIQUE, tool_name TEXT NOT NULL, "
+    "arguments TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)")
+ORIGINAL_LATER = (
+    "CREATE TABLE session_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, note TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+    "CREATE TABLE audit (id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, tool_name TEXT NOT NULL, detail TEXT NOT NULL, "
+    "verified INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+    "CREATE TABLE learned_patterns (id INTEGER PRIMARY KEY AUTOINCREMENT, fingerprint TEXT NOT NULL, context TEXT NOT NULL, "
+    "strategy TEXT NOT NULL, outcome TEXT NOT NULL, score REAL NOT NULL DEFAULT 0.5, uses INTEGER NOT NULL DEFAULT 1, "
+    "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(fingerprint, strategy))",
+    "CREATE TABLE episodes (id INTEGER PRIMARY KEY AUTOINCREMENT, goal TEXT NOT NULL, route TEXT NOT NULL, outcome TEXT NOT NULL, "
+    "evidence TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+    "CREATE TABLE learning_episodes (id INTEGER PRIMARY KEY AUTOINCREMENT, goal TEXT NOT NULL, context TEXT NOT NULL, "
+    "application TEXT NOT NULL DEFAULT '', tools TEXT NOT NULL DEFAULT '[]', outcome TEXT NOT NULL, result TEXT NOT NULL DEFAULT '', "
+    "recovery_attempts INTEGER NOT NULL DEFAULT 0, confidence REAL NOT NULL DEFAULT 0, created_at REAL NOT NULL)",
+    "CREATE TABLE learning_strategies (strategy_key TEXT PRIMARY KEY, description TEXT NOT NULL, tools TEXT NOT NULL DEFAULT '[]', "
+    "success_count INTEGER NOT NULL DEFAULT 0, failure_count INTEGER NOT NULL DEFAULT 0, last_used REAL NOT NULL)",
+    "CREATE TABLE learning_feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, episode_id INTEGER NOT NULL, feedback TEXT NOT NULL, "
+    "created_at REAL NOT NULL)",
+    "CREATE TABLE episodic_memory (id INTEGER PRIMARY KEY AUTOINCREMENT, goal TEXT, context TEXT, outcome TEXT, score REAL, created REAL)",
+    "CREATE TABLE semantic_memory (key TEXT PRIMARY KEY, value TEXT, confidence REAL, updated REAL)")
+
+
+def make_jarvis_original(path: Path, *, oldest: bool = False) -> Path:
+    """O banco do JARVIS original. ``oldest``: só as três tabelas da primeira versão."""
+    con = sqlite3.connect(path)
+    for statement in ORIGINAL_BASE + (() if oldest else ORIGINAL_LATER):
+        con.execute(statement)
+    con.executemany("INSERT INTO memories(subject, fact, updated_at) VALUES (?,?,?)", [
+        ("usuário", "O usuário mora em Recife", "2026-01-05 10:00:00"),      # o Jarvis atual já tem: une
+        ("time", "Torce pelo Sport", "2026-01-05 10:01:00"),
+        ("conta", "a senha do wifi é abc", "2026-01-05 10:02:00")])
+    con.executemany("INSERT INTO preferences(name, value) VALUES (?,?)", [
+        ("profile_name", "Ana"), ("city", "Recife"), ("personality", "formal")])  # texto simples, como o original grava
+    con.execute("INSERT INTO automations VALUES ('abrir notas', 'abre as notas', 'open_app', '{\"name\": \"notepad\"}', 1)")
+    if not oldest:
+        con.execute("INSERT INTO session_notes(note, created_at) VALUES ('Lembrar de ligar para a Bia', '2026-01-06 08:00:00')")
+        con.execute("INSERT INTO semantic_memory VALUES ('cor favorita', 'azul', 0.7, ?)", (DAY1,))
+        con.execute("INSERT INTO episodes(goal, route, outcome, evidence) VALUES ('abrir o chrome', 'app.open', 'sucesso', '[]')")
+        con.execute("INSERT INTO audit(source, tool_name, detail, verified) VALUES ('voz', 'open_url', 'token=abcdef123456', 1)")
     con.commit()
     con.close()
     return path
@@ -273,3 +321,106 @@ def test_command_line_simulates_by_default_and_applies_on_request(sources, setti
     output = capsys.readouterr().out
     assert "2 conversas" in output and "backup feito antes" in output
     assert import_cli.main([]) == 2
+
+
+def test_a_jarvis_database_from_the_first_schema_version_is_read_with_what_it_has(kobi, tmp_path):
+    engine, factory, settings = kobi
+    path = make_jarvis(tmp_path / "ultron.sqlite3")
+    con = sqlite3.connect(path)
+    for table in ("sb_notifications", "sb_fired", "sb_reminders", "sb_history", "sb_relations", "sb_records", "activity",
+                  "tardis_tasks", "project_notes", "noctario_ops", "noctario_runs", "model_usage"):   # criadas da v2 à v7
+        con.execute(f"DROP TABLE {table}")
+    con.execute("DELETE FROM schema_version WHERE version > 1")
+    con.commit()
+    con.close()
+    (report,) = run(kobi, [("jarvis", path)], dry_run=False)
+    assert report["versao_do_esquema"] == "1"
+    assert report["criados"] == {"conversas": 0, "mensagens": 0, "memorias": 6, "projetos": 0, "preferencias": 2,
+                                 "atividades": 0, "registros_arquivados": 2}
+
+
+# ----------------------------------------------------------------- Jarvis original (assistant.sqlite3)
+@pytest.fixture
+def three(tmp_path):
+    folder = tmp_path / "origens"
+    folder.mkdir()
+    return {"jarvis": make_jarvis(folder / "ultron.sqlite3"),
+            "jarvis-original": make_jarvis_original(folder / "assistant.sqlite3"), "safra": make_safra(folder)}
+
+
+def test_the_original_jarvis_brings_what_the_current_one_left_behind(kobi, three):
+    engine, factory, settings = kobi
+    chosen = [("jarvis", three["jarvis"]), ("jarvis-original", three["jarvis-original"])]
+    before = sha(three["jarvis-original"])
+    current, original = run(kobi, chosen, dry_run=False)
+    assert (original["origem"], original["fonte"], original["rotulo"], original["versao_do_esquema"]) == \
+        ("jarvis", "jarvis-original", "Jarvis original", "original")
+    assert original["criados"]["memorias"] == 3                # time, nota de sessão, memória semântica
+    assert original["unidos_a_existentes"] == 2                # "mora em Recife" e "Cidade: Recife" já vieram do atual
+    assert original["recusados_por_parecer_segredo"] == 1 and original["conflitos"] == 1
+    assert original["arquivados_por_tabela"] == {"original.preferences": 1, "original.automations": 1,
+                                                 "original.episodes": 1, "original.audit": 1}
+    with factory() as db:
+        new = {m.content: m for m in db.scalars(select(Memory).where(Memory.source == "import"))}
+        assert {"time: Torce pelo Sport", "Lembrar de ligar para a Bia", "cor favorita: azul"} <= set(new)
+        assert new["Lembrar de ligar para a Bia"].kind == "note" and new["time: Torce pelo Sport"].origin == "jarvis"
+        assert not any("senha" in content for content in new)
+        conflict = db.scalar(select(ImportConflict))
+        assert (conflict.key, conflict.current_value, conflict.incoming_value) == ("nome", "Ana Clara", "Ana")
+        records = {r.source_table: r.payload for r in db.scalars(select(ImportedRecord).where(ImportedRecord.source_table.like("original.%")))}
+        assert records["original.audit"]["detail"] == "[redigido]"
+        assert records["original.preferences"] == {"name": "personality", "value": "formal"}
+    assert run(kobi, chosen, dry_run=False)[1]["criados"] == {k: 0 for k in original["criados"]}
+    assert sha(three["jarvis-original"]) == before
+
+
+def test_the_same_conflict_from_two_origins_waits_only_once(kobi, three):
+    engine, factory, settings = kobi
+    current, original, safra = run(kobi, [(k, three[k]) for k in ("jarvis", "jarvis-original", "safra")], dry_run=False)
+    assert original["conflitos"] == 1 and safra["conflitos"] == 1          # o "Ana" do Safra já estava esperando
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(ImportConflict).where(ImportConflict.kind == "preferencia")) == 1
+
+
+def test_the_oldest_original_database_is_read_too(kobi, tmp_path):
+    engine, factory, settings = kobi
+    old = make_jarvis_original(tmp_path / "assistant.sqlite3", oldest=True)
+    con = sqlite3.connect(old)
+    con.execute("ALTER TABLE memories DROP COLUMN updated_at")          # coluna ausente: a leitura não pode quebrar
+    con.commit()
+    assert "updated_at" not in {r[1] for r in con.execute("PRAGMA table_info(memories)")}
+    con.close()
+    (report,) = run(kobi, [("jarvis-original", old)], dry_run=False)
+    assert report["criados"]["memorias"] == 3 and report["criados"]["preferencias"] == 1      # time, Recife, Cidade; nome
+    assert report["arquivados_por_tabela"] == {"original.preferences": 1, "original.automations": 1}
+
+
+def test_each_database_is_recognised_and_the_kobi_one_is_refused(kobi, three, tmp_path):
+    engine, factory, settings = kobi
+    with snapshot(three["jarvis-original"]) as (info, _):
+        assert (info.origin, info.kind, info.label) == ("jarvis", "jarvis-original", "Jarvis original")
+    with snapshot(three["jarvis-original"], "jarvis"):
+        pass                                                            # --jarvis aceita o atual ou o original
+    for path, expected in ((three["jarvis-original"], "safra"), (three["jarvis"], "jarvis-original"),
+                           (sqlite_path(settings.database_url), None)):
+        with pytest.raises(SourceError):
+            with snapshot(path, expected):
+                pass
+
+
+def test_detect_finds_the_three_databases_in_their_usual_places(three, settings, monkeypatch, capsys):
+    local = three["jarvis"].parent / "AppData-Local"
+    for folder, name, key in (("ULTRON", "ultron.sqlite3", "jarvis"), ("JARVIS", "assistant.sqlite3", "jarvis-original"),
+                              ("SAFRA", "safra.sqlite3", "safra")):
+        (local / folder).mkdir(parents=True)
+        (local / folder / name).write_bytes(three[key].read_bytes())
+    monkeypatch.setenv("LOCALAPPDATA", str(local))
+    monkeypatch.setenv("KOBI_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("KOBI_ENVIRONMENT", "test")
+    monkeypatch.setenv("KOBI_LOG_TO_FILE", "0")
+    assert import_cli.main(["--detectar"]) == 0
+    output = capsys.readouterr().out
+    assert [line.split(" (")[0] for line in output.splitlines() if " (" in line and not line.startswith(" ")] == \
+        ["Jarvis", "Jarvis original", "Safra"]
+    assert "SIMULAÇÃO" in output
+

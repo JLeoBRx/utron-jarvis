@@ -3,7 +3,8 @@
 Regras:
 * cada registro importado ganha um vínculo (``import_links``) com o registro de origem; se o vínculo já existe, o
   registro não é importado de novo;
-* preferência com valor diferente do que o Kobi já tem vira **conflito** (o valor atual fica até você escolher);
+* preferência com valor diferente do que o Kobi já tem vira **conflito** (o valor atual fica até você escolher); o
+  mesmo conflito vindo de mais de uma origem é registrado uma vez só;
 * projeto com o mesmo nome em duas origens vira um projeto só; descrições diferentes viram conflito;
 * memória igual (mesmo tipo e mesmo texto) a outra já existente não é duplicada: o vínculo aponta para a existente;
 * texto que parece segredo não entra; nos registros arquivados, só os trechos que parecem segredo são redigidos;
@@ -25,8 +26,10 @@ from ..memory.preferences import PREFERENCES, _validate as validate_preference
 from ..memory.privacy import looks_secret, redact
 from ..storage.models import (ActivityEvent, Conversation, ImportBatch, ImportConflict, ImportedRecord, ImportLink, Memory,
                               Message, Preference, Project, utcnow)
-from .extract import Extract, MemoryItem, read_jarvis, read_safra
-from .sources import ORIGIN_LABELS, SourceInfo, snapshot
+from .extract import Extract, MemoryItem, read_jarvis, read_jarvis_original, read_safra
+from .sources import ORIGIN_LABELS, ORIGINAL_VERSION, SOURCE_LABELS, SourceInfo, snapshot
+
+READERS = {"jarvis": read_jarvis, "jarvis-original": read_jarvis_original, "safra": read_safra}
 
 MEMORY_KINDS = {"fact", "episode", "procedure", "note", "reminder"}
 
@@ -39,7 +42,7 @@ class _Writer:
     def __init__(self, db: Session, source: SourceInfo, batch: ImportBatch) -> None:
         self.db, self.origin, self.batch = db, source.origin, batch
         self.report: dict[str, Any] = {
-            "origem": source.origin, "rotulo": ORIGIN_LABELS[source.origin], "arquivo": str(source.path),
+            "origem": source.origin, "fonte": source.kind, "rotulo": source.label, "arquivo": str(source.path),
             "sha256": source.sha256, "versao_do_esquema": source.version,
             "criados": {"conversas": 0, "mensagens": 0, "memorias": 0, "projetos": 0, "preferencias": 0, "atividades": 0,
                         "registros_arquivados": 0},
@@ -57,6 +60,11 @@ class _Writer:
         self.db.flush()
 
     def conflict(self, kind: str, key: str, current: Any, incoming: Any) -> None:
+        self.db.flush()
+        same = self.db.scalars(select(ImportConflict).where(ImportConflict.status == "open", ImportConflict.kind == kind,
+                                                            ImportConflict.key == key)).all()
+        if any(c.incoming_value == incoming for c in same):
+            return                                          # a mesma escolha já está esperando por você
         self.db.add(ImportConflict(batch_id=self.batch.id, kind=kind, key=key, current_value=current,
                                    incoming_value=incoming, origin=self.origin))
         self.report["conflitos"] += 1
@@ -211,7 +219,7 @@ class _Writer:
 
 def import_source(db: Session, source: SourceInfo, con) -> dict[str, Any]:
     """Importa um banco de origem (já em cópia instantânea) dentro da transação de ``db``. Quem chama confirma ou desfaz."""
-    extract: Extract = read_jarvis(con) if source.origin == "jarvis" else read_safra(con)
+    extract: Extract = READERS[source.kind](con)
     batch = ImportBatch(origin=source.origin, source_path=str(source.path), source_sha256=source.sha256,
                         source_version=source.version, status="applied", report={})
     db.add(batch)
@@ -264,7 +272,9 @@ def run_import(factory, sources: list[tuple[str, Path]], *, dry_run: bool, datab
 # ----------------------------------------------------------------- consultas e resolução de conflitos
 def batches(db: Session) -> list[dict[str, Any]]:
     rows = db.scalars(select(ImportBatch).order_by(ImportBatch.started_at.desc(), ImportBatch.id.desc()))
-    return [{"id": b.id, "origin": b.origin, "origin_label": ORIGIN_LABELS.get(b.origin, b.origin),
+    return [{"id": b.id, "origin": b.origin,
+             "origin_label": SOURCE_LABELS["jarvis-original"] if b.source_version == ORIGINAL_VERSION
+             else ORIGIN_LABELS.get(b.origin, b.origin),
              "source_path": b.source_path, "source_sha256": b.source_sha256, "source_version": b.source_version,
              "status": b.status, "report": b.report, "started_at": b.started_at.isoformat(),
              "finished_at": b.finished_at.isoformat() if b.finished_at else None} for b in rows]
@@ -313,4 +323,5 @@ def archived_summary(db: Session) -> list[dict[str, Any]]:
 def default_sources(env: dict[str, str], home: Path) -> dict[str, Path]:
     """Onde os bancos ficam por padrão no Windows (e o equivalente fora dele)."""
     local = Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local")
-    return {"jarvis": local / "ULTRON" / "ultron.sqlite3", "safra": local / "SAFRA" / "safra.sqlite3"}
+    return {"jarvis": local / "ULTRON" / "ultron.sqlite3", "jarvis-original": local / "JARVIS" / "assistant.sqlite3",
+            "safra": local / "SAFRA" / "safra.sqlite3"}

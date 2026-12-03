@@ -36,6 +36,7 @@ Data: 03/12/2026. Base: `AUDITORIA_JARVIS.md` e `AUDITORIA_SAFRA.md` (mesmo comm
 | Projetos | Safra (projetos) e Jarvis (`project_notes`, registros pessoais do tipo projeto) | Adaptar | `kobi.projects`; mesmo nome nos dois vira um projeto só, e diferenças de descrição viram conflito para você resolver |
 | Preferências e perfil | Safra (5 chaves validadas) e Jarvis (nome, tratamento, cidade, idioma, editor, navegador) | Adaptar | preferências do Kobi; valores diferentes para a mesma chave viram conflito, nunca sobrescrita silenciosa |
 | Memórias (fatos, episódios, procedimentos, notas) | Jarvis e Safra | Adaptar | `kobi.memory` |
+| Banco do JARVIS original (`assistant.sqlite3`), importado só em parte pelo Jarvis | Jarvis (original) | Adaptar | `kobi.migration`: fatos, memória semântica, notas de sessão e preferências viram memória; o resto é guardado inteiro |
 | Memória pessoal e lembretes | Jarvis | Adaptar | `kobi.memory`, com agendador |
 | Recusa de segredos na memória | Jarvis | Migrar diretamente | `kobi.memory` e o importador |
 | Recuperação de memória para o contexto | Jarvis (45 % de acerto por paráfrase) | Reconstruir | busca de texto completo agora; busca semântica local e gratuita depois |

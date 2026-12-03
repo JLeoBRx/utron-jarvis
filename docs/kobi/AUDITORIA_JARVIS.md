@@ -95,7 +95,13 @@ Agrupado:
 Privacidade: textos que parecem segredo (senha, *token*, chave, CPF, cartão, código de verificação) são recusados
 na memória e redigidos no histórico; o histórico tem retenção configurável. O Jarvis já importou uma vez o banco do
 JARVIS original (`%LOCALAPPDATA%\JARVIS\assistant.sqlite3`) e marca isso na tabela `meta`
-(`legacy_jarvis_imported`): o `ultron.sqlite3` é a fonte completa.
+(`legacy_jarvis_imported`).
+
+**Correção (03/12/2026, depois da primeira versão desta auditoria):** essa importação trouxe do original só os fatos,
+quatro preferências e as automações. Ficaram só no `assistant.sqlite3` as notas de sessão, a memória semântica e a
+episódica, os episódios e padrões aprendidos do agente, o aprendizado (episódios, estratégias, retorno) e a auditoria
+— 12 tabelas ao todo, conferidas com o código do ramo `main`. O original não grava conversas: elas ficavam só na
+memória do programa. Por isso o Kobi lê também o banco original (`kobi importar --jarvis-original`, ou `--detectar`).
 
 ## 5. APIs e integrações
 

@@ -14,7 +14,8 @@ Diretriz do autor: um só produto. Detalhes em `docs/kobi/`.
   `@kobi/*`; comandos `kobi` e `kobi-portal`; variáveis `KOBI_*`; dados em `%LOCALAPPDATA%\Kobi`). Decisões AD-25 a AD-27.
 - **Migração de conhecimento**: `kobi importar` traz memórias, preferências, projetos, conversas e atividades do Jarvis
   e do Safra para o banco central, com origem, sem duplicar, com conflitos para resolver no console; a memória do
-  Kobi passa a recusar segredos, como a do Jarvis.
+  Kobi passa a recusar segredos, como a do Jarvis. Lê também o banco do Jarvis original (`assistant.sqlite3`), do
+  qual o Jarvis só tinha trazido fatos, quatro preferências e automações.
 - **CI**: os jobs do Windows voltaram a passar (falhavam desde `41f15ec` por fim de linha no checkout).
 - O Jarvis (`ULTRON/`) não foi alterado.
 

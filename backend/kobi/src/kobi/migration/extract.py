@@ -22,6 +22,9 @@ JARVIS_ARCHIVED = ("goals", "graph_nodes", "graph_edges", "automations", "tardis
                    "creations", "images", "audit", "sb_relations", "sb_history", "sb_fired", "sb_notifications",
                    "noctario_runs", "noctario_ops", "meta")
 SAFRA_ARCHIVED = ("settings", "ai_providers", "tools", "tool_executions", "log_events", "app_meta")
+# Jarvis original: estas viram memória e preferência; todas as outras tabelas do arquivo são guardadas inteiras
+ORIGINAL_MAPPED = {"memories", "semantic_memory", "session_notes", "preferences"}
+ORIGINAL_PREFIX = "original."               # procedência separada da do Jarvis atual (há tabelas de mesmo nome)
 
 
 @dataclass
@@ -130,9 +133,36 @@ def _json(value: Any) -> Any:
     return value
 
 
-def _rows(con: sqlite3.Connection, table: str, order: str = "rowid") -> list[sqlite3.Row]:
-    exists = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
-    return list(con.execute(f'SELECT rowid AS _rowid, * FROM "{table}" ORDER BY {order}')) if exists else []
+class _Row(dict):
+    """Linha de origem. Coluna que não existe (versão mais antiga do esquema) vale None em vez de quebrar a leitura."""
+
+    def __missing__(self, key: str) -> None:
+        return None
+
+
+def _rows(con: sqlite3.Connection, table: str, order: str = "rowid") -> list[_Row]:
+    if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+        return []
+    columns = {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}
+    order = order if order in columns else "rowid"
+    try:
+        cursor = con.execute(f'SELECT rowid AS _rowid, * FROM "{table}" ORDER BY {order}')
+    except sqlite3.OperationalError:                        # tabela sem rowid
+        cursor = con.execute(f'SELECT * FROM "{table}"')
+        names = [d[0] for d in cursor.description]
+        return [_Row({"_rowid": n, **dict(zip(names, values))}) for n, values in enumerate(cursor, 1)]
+    names = [d[0] for d in cursor.description]
+    return [_Row(zip(names, values)) for values in cursor]
+
+
+def _tables(con: sqlite3.Connection) -> list[str]:
+    return [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' "
+                                      "ORDER BY name")]
+
+
+def _fact(subject: Any, fact: Any) -> str:
+    subject, fact = str(subject or "").strip(), str(fact or "").strip()
+    return fact if not subject or subject.lower() in fact.lower() else f"{subject}: {fact}"
 
 
 def _archive(con: sqlite3.Connection, tables: tuple[str, ...]) -> list[ArchivedItem]:
@@ -164,9 +194,8 @@ def read_jarvis(con: sqlite3.Connection) -> Extract:
             out.memories.append(MemoryItem("preferences", row["name"], "fact", f"{label}: {value}",
                                            {"preferencia": row["name"]}, updated_at=_epoch(row["updated_at"])))
     for row in _rows(con, "facts"):
-        subject, fact = (row["subject"] or "").strip(), (row["fact"] or "").strip()
-        content = fact if not subject or subject.lower() in fact.lower() else f"{subject}: {fact}"
-        out.memories.append(MemoryItem("facts", str(row["id"]), "fact", content,
+        subject = (row["subject"] or "").strip()
+        out.memories.append(MemoryItem("facts", str(row["id"]), "fact", _fact(subject, row["fact"]),
                                        {"assunto": subject, "confianca": row["confidence"], "fonte": row["source"]},
                                        created_at=_epoch(row["created_at"]), updated_at=_epoch(row["updated_at"])))
     for row in _rows(con, "episodes"):
@@ -238,6 +267,41 @@ def read_jarvis(con: sqlite3.Connection) -> Extract:
                                                      {"origem": "jarvis", "estado": row["state"]}))
     out.conversations = list(days.values())
     out.archived = _archive(con, JARVIS_ARCHIVED)
+    return out
+
+
+# --------------------------------------------------------------- Jarvis original
+def read_jarvis_original(con: sqlite3.Connection) -> Extract:
+    """O JARVIS original (``assistant.sqlite3``). O Jarvis atual importou dele só os fatos, quatro preferências e as
+    automações; aqui vem o resto. Fatos, memória semântica e notas de sessão viram memória; nome e tratamento viram
+    preferências; cidade e idioma viram fatos; tudo o mais (automações, episódios do agente, padrões aprendidos,
+    aprendizado, auditoria…) é guardado inteiro. O original não gravava conversas: elas ficavam só na memória do
+    programa enquanto ele estava aberto."""
+    out = Extract()
+    for row in _rows(con, "preferences"):
+        name, value = str(row["name"] or ""), str(row["value"] or "").strip()      # texto simples, sem JSON
+        if name in JARVIS_PREFERENCE_MAP:
+            out.preferences.append(PreferenceItem(ORIGINAL_PREFIX + "preferences", name, JARVIS_PREFERENCE_MAP[name], value))
+        elif name in JARVIS_PREFERENCE_LABELS:
+            out.memories.append(MemoryItem(ORIGINAL_PREFIX + "preferences", name, "fact",
+                                           f"{JARVIS_PREFERENCE_LABELS[name]}: {value}", {"preferencia": name}))
+        else:                                                                  # personalidade e afins: configuração
+            out.archived.append(ArchivedItem(ORIGINAL_PREFIX + "preferences", name, {"name": name, "value": value}))
+    for row in _rows(con, "memories"):
+        subject, at = (row["subject"] or "").strip(), _iso(row["updated_at"])
+        out.memories.append(MemoryItem(ORIGINAL_PREFIX + "memories", subject or f"#{row['_rowid']}", "fact",
+                                       _fact(subject, row["fact"]), {"assunto": subject}, created_at=at, updated_at=at))
+    for row in _rows(con, "semantic_memory"):
+        key, at = (row["key"] or "").strip(), _epoch(row["updated"])
+        out.memories.append(MemoryItem(ORIGINAL_PREFIX + "semantic_memory", key or f"#{row['_rowid']}", "fact",
+                                       _fact(key, row["value"]), {"assunto": key, "confianca": row["confidence"]},
+                                       created_at=at, updated_at=at))
+    for row in _rows(con, "session_notes"):
+        out.memories.append(MemoryItem(ORIGINAL_PREFIX + "session_notes", str(row["_rowid"]), "note", row["note"] or "",
+                                       created_at=_iso(row["created_at"])))
+    for item in _archive(con, tuple(t for t in _tables(con) if t not in ORIGINAL_MAPPED)):
+        item.source_table = ORIGINAL_PREFIX + item.source_table
+        out.archived.append(item)
     return out
 
 
