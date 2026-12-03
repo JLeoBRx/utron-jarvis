@@ -1,7 +1,7 @@
 """Ferramenta de backup dos dados locais (scripts/backup/backup_local.py), ensaiada com pastas simuladas.
 
-O DPAPI do Windows não existe aqui: os testes injetam um protetor reversível de mentira para conferir o fluxo.
-O caminho real do DPAPI só roda no Windows do autor.
+Fora do Windows não há DPAPI: os testes injetam um protetor reversível de mentira para conferir o fluxo.
+No Windows (CI e computador do autor), um teste a mais usa o DPAPI de verdade.
 """
 from __future__ import annotations
 
@@ -103,6 +103,27 @@ def test_verify_and_restore_to_a_new_folder(machine, tmp_path):
     assert (tmp_path / "restaurado" / "jarvis-dados" / ".env").read_text(encoding="utf-8").startswith("OPENAI_API_KEY=")
     (folder / "jarvis-capturas" / "captura.png").write_bytes(b"alterado")
     assert tool.verify(folder)["diferentes"] == ["jarvis-capturas/captura.png"]
+
+
+@pytest.mark.skipif(not tool.dpapi_available(), reason="o DPAPI só existe no Windows")
+def test_real_dpapi_protects_and_restores_credentials_on_windows(machine, tmp_path):
+    """O caminho que roda no computador do autor: sem protetor injetado, o backup usa o DPAPI do usuário."""
+    secret = f"OPENAI_API_KEY={FAKE_KEY}\n".encode()
+    protected = tool.dpapi_protect(secret)
+    assert FAKE_KEY.encode() not in protected and tool.dpapi_unprotect(protected) == secret
+    folder = tmp_path / "b"
+    manifest = tool.create(folder, tool.sources(machine["env"], machine["home"], None, []), inventory=lambda: {})
+    assert {e["caminho"] for e in manifest["arquivos"] if e["tipo"] == "protegido"} == {".env", "config-extra.json"}
+    assert not manifest["ignorados"]
+    for path in folder.rglob("*"):
+        if path.is_file():
+            assert FAKE_KEY.encode() not in path.read_bytes(), path
+    assert tool.verify(folder)["iguais"] == len(manifest["arquivos"])
+    restored = tool.restore(folder, tmp_path / "restaurado")
+    assert restored["restaurados"] == restored["conferidos"] == len(manifest["arquivos"])
+    assert restored["nao_decifrados"] == []
+    for name in (".env", "config-extra.json"):
+        assert (tmp_path / "restaurado" / "jarvis-dados" / name).read_bytes() == (machine["data"] / name).read_bytes()
 
 
 def test_without_dpapi_credentials_are_left_out_and_reported(machine, tmp_path):

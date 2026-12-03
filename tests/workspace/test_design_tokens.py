@@ -52,7 +52,8 @@ def test_the_check_passes_on_a_windows_checkout_with_crlf(tmp_path):
     converted = 0
     for path in copy.outputs():
         if path.suffix != ".woff2":
-            path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+            lf = path.read_bytes().replace(b"\r\n", b"\n")              # no Windows a cópia já vem em CRLF
+            path.write_bytes(lf.replace(b"\n", b"\r\n"))
             converted += 1
     assert converted > 10 and copy.main(["--check"]) == 0
     font = next(p for p in copy.outputs() if p.suffix == ".woff2")
