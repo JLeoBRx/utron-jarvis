@@ -1,0 +1,30 @@
+ultron/: 206 módulos, 46364 linhas
+  hud              35 arq   14647 linhas
+  skills           22 arq    4560 linhas
+  core              9 arq    3312 linhas
+  voice            12 arq    3265 linhas
+  secondbrain       9 arq    2663 linhas
+  perception       15 arq    1828 linhas
+  network           8 arq    1777 linhas
+  cognition         9 arq    1759 linhas
+  models            6 arq    1536 linhas
+  tardis           10 arq    1527 linhas
+  memory           12 arq    1523 linhas
+  (raiz)            5 arq    1209 linhas
+  agent             6 arq    1089 linhas
+  imagination       8 arq    1071 linhas
+  platform          9 arq     860 linhas
+  config            4 arq     688 linhas
+  audio             3 arq     551 linhas
+  personality       7 arq     437 linhas
+  remote            2 arq     404 linhas
+  graph             3 arq     372 linhas
+  plugins           3 arq     363 linhas
+  privacy           3 arq     262 linhas
+  health            2 arq     225 linhas
+  proactive         2 arq     218 linhas
+  world             2 arq     218 linhas
+fora do pacote: {'gateway': (6, 804), 'tools': (17, 2497), 'tests': (43, 10632), 'plugins': (2, 123)}
+web (html/js/css próprios): 32 arquivos, 7912 linhas
+arquivos de habilidades: 4 | nomes declarados (name="…"): 102
+pacotes de habilidades: ['_util', 'applications', 'assistant', 'audio', 'automation', 'base', 'browser', 'development', 'devices', 'diagnostics', 'filesystem', 'imagination', 'memory', 'network', 'registry', 'secondbrain', 'system', 'tardis', 'vision', 'windows']

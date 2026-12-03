@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_symbol.html" import symbol %}
+{% from "_blocks.html" import tag %}
+{% from "_icons.html" import icon %}
+{% macro cards(items, variant="") %}
+<ul class="cartoes {{ variant }}">
+  {% for item in items %}
+  <li class="cartao">
+    {% if item.icon %}<span class="cartao__icone">{{ icon(item.icon, 22) }}</span>{% endif %}
+    <h3 class="cartao__titulo">{{ item.title }}</h3>
+    <p>{{ item.text }}</p>
+    {% if item.tag %}<p class="cartao__selo">{{ tag(item.tag) }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block main %}
+<section class="heroi" aria-labelledby="titulo-principal">
+  <div class="heroi__interior">
+    <div class="heroi__texto">
+      <p class="sobretitulo">{{ site.tagline or "Plataforma inteligente integrada" }}</p>
+      <h1 id="titulo-principal" class="heroi__titulo">{{ home.title }}</h1>
+      {% if home.subtitle %}<p class="heroi__subtitulo">{{ home.subtitle }}</p>{% endif %}
+      {% if home.buttons %}
+      <p class="heroi__acoes">
+        {% for button in home.buttons %}
+        <a class="botao {{ 'botao--principal' if loop.first else 'botao--secundario' }}" href="{{ button.href }}">{{ button.label }}</a>
+        {% endfor %}
+      </p>
+      {% endif %}
+    </div>
+    <div class="heroi__painel">
+      {% if hero_image %}
+      <img class="heroi__imagem" src="{{ hero_image.url }}" alt="{{ hero_image.alt }}" {% if hero_image.width %}width="{{ hero_image.width }}" height="{{ hero_image.height }}"{% endif %}>
+      {% else %}
+      <figure class="vitrine">
+        <div class="vitrine__camada vitrine__camada--fundo"></div>
+        <div class="vitrine__camada vitrine__camada--meio"></div>
+        <div class="vitrine__frente">
+          {{ symbol("grande", label="Símbolo do Kobi") }}
+          <p class="vitrine__estado"><span class="vitrine__ponto"></span>em reconstrução</p>
+        </div>
+        <figcaption class="vitrine__legenda">Sulcos de um campo preparado para a safra, vistos de cima.</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% for section in home.sections if section.enabled %}
+<section class="secao secao--{{ section.key }}" aria-labelledby="secao-{{ section.key }}">
+  <div class="secao__interior">
+    <header class="secao__cabecalho">
+      <h2 id="secao-{{ section.key }}">{{ section.title }}</h2>
+      {% if section.text %}<p>{{ section.text }}</p>{% endif %}
+    </header>
+
+    {% if section.key == "architecture" %}
+    <div class="arquitetura" role="group" aria-label="Os dois serviços do Kobi">
+      <div class="arquitetura__lado">
+        <p class="arquitetura__onde">{{ icon("processador", 18) }} No seu computador</p>
+        <h3>Kobi</h3>
+        <ul>
+          <li>Interface e console</li>
+          <li>API só em 127.0.0.1</li>
+          <li>Banco privado: conversas, memórias, projetos</li>
+        </ul>
+      </div>
+      <div class="arquitetura__divisa" aria-hidden="true"><span>sem ligação</span></div>
+      <div class="arquitetura__lado">
+        <p class="arquitetura__onde">{{ icon("globo", 18) }} Na internet</p>
+        <h3>Kobi Portal</h3>
+        <ul>
+          <li>Este site e o painel administrativo</li>
+          <li>Banco próprio, só com conteúdo público</li>
+          <li>Nenhuma rota para o assistente</li>
+        </ul>
+      </div>
+      <p class="oculto">Os dois serviços não têm rota, banco, sessão nem credencial em comum.</p>
+    </div>
+
+    {% elif section.key == "downloads" %}
+      {% if downloads_blocked %}
+      <div class="bloqueio" role="note">
+        <span class="bloqueio__icone">{{ icon("cadeado", 24) }}</span>
+        <div>
+          <p class="bloqueio__titulo">Instaladores ainda não publicados</p>
+          <p>A publicação de instaladores fica bloqueada até a decisão sobre a licença do aplicativo. Quando houver uma versão, ela aparece aqui com o resumo SHA-256 para conferência.</p>
+        </div>
+      </div>
+      {% endif %}
+
+    {% elif section.key == "news" %}
+      {% if news %}
+      <ul class="noticias">
+        {% for item in news %}
+        <li class="noticia">
+          <p class="noticia__data"><time datetime="{{ item.published_at | iso_date }}">{{ item.published_at | long_date }}</time></p>
+          <h3><a href="/atualizacoes/{{ item.slug }}">{{ item.title }}</a></h3>
+          {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="vazio">Ainda não há novidades publicadas.</p>
+      {% endif %}
+    {% endif %}
+
+    {% if section["items"] and section.key not in ("news", "architecture", "downloads") %}
+      {{ cards(section["items"], "cartoes--estado" if section.key == "status" else "cartoes--" ~ section.key) }}
+    {% endif %}
+
+    {% if section.links %}
+    <p class="secao__links">
+      {% for link in section.links %}<a class="elo" href="{{ link.href }}">{{ link.label }}</a>{% endfor %}
+    </p>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

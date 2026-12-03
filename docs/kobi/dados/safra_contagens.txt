@@ -1,0 +1,14 @@
+backend/foundation (src)                           12 arq     872 linhas
+backend/assistant (src)                            32 arq    1473 linhas
+backend/portal (src .py)                           29 arq    3142 linhas
+backend/portal (modelos e estilos)                 16 arq     724 linhas
+testes Python (3 pacotes)                          24 arq    2278 linhas
+tests/ (isolamento e regras)                        4 arq     405 linhas
+apps/assistant (src)                               25 arq    1883 linhas
+apps/admin (src)                                   23 arq    2010 linhas
+packages/ui (src)                                  12 arq    1486 linhas
+testes TS (ui, admin, assistant)                   13 arq     791 linhas
+packages/design-tokens (fontes únicas e build)      4 arq     522 linhas
+desktop (provas de conceito)                        9 arq     508 linhas
+scripts                                             5 arq     633 linhas
+docs (nova geração)                                19 arq    2259 linhas

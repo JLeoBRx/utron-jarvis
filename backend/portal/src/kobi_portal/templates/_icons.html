@@ -1,0 +1,2 @@
+{# Ícone do conjunto próprio (static/img/icons.svg, gerado de packages/design-tokens/icons.json). Decorativo: o texto ao lado já diz o que é. #}
+{% macro icon(name, size=20) %}{% if name %}<svg class="icone" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><use href="/static/img/icons.svg#{{ name }}"></use></svg>{% endif %}{% endmacro %}
