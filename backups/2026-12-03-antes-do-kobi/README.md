@@ -40,7 +40,7 @@ Restaurar só uma parte, direto pelo Git: `git checkout c5a3c6e -- ULTRON/` (ou 
 ## 3. Dados do seu computador — **falta você rodar**
 
 Nenhum computador seu estava conectado a esta sessão, então o backup dos dados reais não pôde ser feito daqui. A
-ferramenta está pronta e foi ensaiada com pastas simuladas (11 testes):
+ferramenta está pronta e foi ensaiada com pastas simuladas (12 testes, um deles só no Windows):
 
 1. Feche o Jarvis.
 2. Na pasta do repositório, rode `scripts\backup\FAZER_BACKUP_ANTES_DO_KOBI.bat`
@@ -60,8 +60,9 @@ ferramenta está pronta e foi ensaiada com pastas simuladas (11 testes):
 Conferir depois: `py -3 scripts\backup\backup_local.py verificar PASTA_DO_BACKUP`. Restaurar numa pasta nova (nunca
 sobre os originais): `... restaurar PASTA_DO_BACKUP --para PASTA_NOVA`.
 
-Limite honesto: o caminho do DPAPI e o inventário do Windows (`cmdkey`, Registro) só rodam no Windows; aqui foram
-ensaiados com um protetor simulado.
+Limite honesto: o DPAPI e o inventário do Windows (`cmdkey`, Registro) só existem no Windows. O DPAPI de verdade é
+testado no Windows do CI (criptografa, nenhuma credencial em claro, conferência e restauração idênticas); fora do
+Windows, com um protetor simulado. O inventário do Windows não tem teste automático: o backup registra o que achar.
 
 ## 4. Proteção adicional sugerida
 
