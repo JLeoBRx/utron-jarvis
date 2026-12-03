@@ -8,6 +8,9 @@ NEW_PLATFORM = ("backend", "apps", "packages", "deployment", "desktop", "scripts
 SKIP_PARTS = {"node_modules", ".venv", "__pycache__", "dist", "target", ".pytest_cache", "gen"}
 _FOREIGN = [part.replace("_", "") for part in ("tar_dis", "noc_tario", "jar_vis", "ult_ron", "doctor_who", "gal_lifrey")]
 FOREIGN_NAMES = re.compile("|".join(_FOREIGN), re.IGNORECASE)
+# Exceção restrita: ferramentas de migração e backup precisam nomear o projeto de origem dos dados (pastas, bancos,
+# rótulos de procedência). Elas não fazem parte da identidade do produto; nenhuma interface ou pacote do Kobi entra aqui.
+MIGRATION_TOOLING = ("tests/backup/", "scripts/backup/", "backend/kobi/src/kobi/migration/", "backend/kobi/tests/migration/")
 SECRETS = (re.compile(r"\b(sk|pk|rk)-[A-Za-z0-9]{20,}"), re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
            re.compile(r"(?i)\b(password|senha|secret|token|api_key)\s*=\s*[\"'][^\"'\s]{12,}[\"']"))
 TEST_VALUES = ("senha de teste", "senha-que-ninguem-usa", "senha nova", "senha recuperada", "uma senha", "outra senha",
@@ -34,7 +37,7 @@ def _text(path: Path) -> str | None:
 def test_no_third_party_names_in_the_new_platform():
     hits = []
     for path in _files():
-        if path == Path(__file__).resolve():
+        if path == Path(__file__).resolve() or path.relative_to(REPO).as_posix().startswith(MIGRATION_TOOLING):
             continue
         text = _text(path)
         if text is None:
