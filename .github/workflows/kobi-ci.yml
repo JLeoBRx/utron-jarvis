@@ -172,7 +172,7 @@ jobs:
           ! grep -E '<script>|<script [^>]*>[^<]' apps/kobi/dist/index.html
       - name: Avisos de licença das bibliotecas e fontes incluídas
         run: |
-          for app in admin assistant; do
+          for app in admin kobi; do
             grep -q "react .* — MIT" apps/$app/dist/licencas-de-terceiros.txt
             grep -q "Fonte Inter — OFL-1.1" apps/$app/dist/licencas-de-terceiros.txt
             grep -q "Licenças de terceiros" apps/$app/dist/assets/*.js

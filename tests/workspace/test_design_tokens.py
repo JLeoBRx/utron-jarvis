@@ -39,3 +39,22 @@ def test_stylesheets_use_tokens_instead_of_loose_colours():
         text = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
         loose = re.findall(r"#[0-9a-fA-F]{3,8}\b", text)
         assert not loose, f"{sheet.name}: cores fora dos tokens {sorted(set(loose))}"
+
+
+def test_the_check_passes_on_a_windows_checkout_with_crlf(tmp_path):
+    """O Git do Windows converte LF em CRLF no checkout: a conferência não pode acusar isso como desatualizado."""
+    import shutil
+    for folder in ("packages/design-tokens", "backend/portal/src/kobi_portal/static", "backend/portal/src/kobi_portal/templates"):
+        shutil.copytree(REPO / folder, tmp_path / folder, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
+    copy_spec = importlib.util.spec_from_file_location("tokens_copy", tmp_path / "packages" / "design-tokens" / "build.py")
+    copy = importlib.util.module_from_spec(copy_spec)
+    copy_spec.loader.exec_module(copy)
+    converted = 0
+    for path in copy.outputs():
+        if path.suffix != ".woff2":
+            path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+            converted += 1
+    assert converted > 10 and copy.main(["--check"]) == 0
+    font = next(p for p in copy.outputs() if p.suffix == ".woff2")
+    font.write_bytes(font.read_bytes() + b"\x00")                   # fonte alterada continua sendo pega
+    assert copy.main(["--check"]) == 1

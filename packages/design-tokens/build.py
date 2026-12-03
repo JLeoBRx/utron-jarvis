@@ -164,7 +164,16 @@ def outputs() -> dict[Path, bytes]:
 def main(argv: list[str]) -> int:
     files = outputs()
     if "--check" in argv:
-        stale = [str(p.relative_to(REPO)) for p, data in files.items() if not p.is_file() or p.read_bytes() != data]
+        # Texto é comparado sem levar em conta LF/CRLF (o Git do Windows converte os fins de linha no checkout);
+        # fontes, byte a byte.
+        def same(path: Path, data: bytes) -> bool:
+            if not path.is_file():
+                return False
+            current = path.read_bytes()
+            if path.suffix == ".woff2":
+                return current == data
+            return current.replace(b"\r\n", b"\n") == data.replace(b"\r\n", b"\n")
+        stale = [str(p.relative_to(REPO)) for p, data in files.items() if not same(p, data)]
         if stale:
             print("desatualizados: " + ", ".join(stale))
             return 1
