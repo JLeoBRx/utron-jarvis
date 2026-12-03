@@ -19,6 +19,8 @@ autorizacoes_permanentes.json
 *.log
 **/logs/
 **/backups/
+# exceção: a pasta da raiz guarda só manifestos e instruções de backup do repositório (nunca bancos nem dados)
+!/backups/
 *.bak
 *.backup
 *.dump
