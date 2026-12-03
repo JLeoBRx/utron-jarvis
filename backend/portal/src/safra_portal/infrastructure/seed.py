@@ -195,41 +195,65 @@ NEWS: list[dict] = [
 
 HOMEPAGE = {
     "title": "SAFRA",
-    "subtitle": "Plataforma inteligente integrada. Um assistente que roda no seu computador, com voz, memória e "
-                "ferramentas sob o seu controle.",
+    "subtitle": "Um assistente que roda no seu computador. Conversa, lembra e organiza o que é seu — com os dados "
+                "guardados aqui, e a inteligência artificial sob as regras que você define.",
     "image_media_id": None,
     "buttons": [{"label": "Conhecer as funcionalidades", "href": "/funcionalidades"},
                 {"label": "Ver o andamento", "href": "/atualizacoes"}],
     "featured_news": 3,
     "sections": [
+        {"key": "presentation", "enabled": True, "title": "O que é o SAFRA",
+         "text": "Uma plataforma em duas partes que não se misturam: o assistente, que mora no seu computador, e este "
+                 "portal, que só publica informações sobre o projeto.",
+         "items": [
+             {"title": "Local por padrão", "text": "Conversas, memórias e projetos ficam num banco privado no seu computador.", "tag": "", "icon": "cadeado"},
+             {"title": "Honesto sobre o que existe", "text": "Cada função é marcada pelo estado real: implementada, em desenvolvimento ou planejada.", "tag": "", "icon": "sucesso"},
+             {"title": "Feito para durar", "text": "Projeto de conclusão de curso em reconstrução completa, com testes e decisões registradas.", "tag": "", "icon": "documento"},
+         ], "links": [{"label": "Sobre o projeto", "href": "/sobre"}]},
+        {"key": "features", "enabled": True, "title": "Funcionalidades",
+         "text": "O que já funciona e o que está a caminho, sem promessas fora do lugar.",
+         "items": [
+             {"title": "Conversas guardadas", "text": "Histórico com busca, arquivamento e ligação a projetos.", "tag": "implementado", "icon": "conversa"},
+             {"title": "Memória e projetos", "text": "Fatos, notas, lembretes e procedimentos, com lixeira e restauração.", "tag": "implementado", "icon": "memoria"},
+             {"title": "Console de operação", "text": "Estado real do assistente, dos módulos, do banco e do uso de recursos.", "tag": "implementado", "icon": "painel"},
+             {"title": "Respostas por IA", "text": "Gateway que escolhe entre modelos locais e remotos pela política de privacidade.", "tag": "planejado", "icon": "ia"},
+             {"title": "Voz", "text": "Ativação por \"Safra\" ou atalho, reconhecimento e síntese de fala no computador.", "tag": "planejado", "icon": "microfone"},
+             {"title": "Ações no computador", "text": "Ferramentas com permissão, confirmação e verificação do resultado.", "tag": "planejado", "icon": "ferramentas"},
+         ], "links": [{"label": "Todas as funcionalidades", "href": "/funcionalidades"}]},
+        {"key": "hybrid_ai", "enabled": True, "title": "Inteligência artificial híbrida",
+         "text": "Modelos locais em primeiro lugar. Provedores remotos só quando você permitir — e nunca para conteúdo "
+                 "marcado como privado. Esta parte ainda está planejada.",
+         "items": [
+             {"title": "No seu computador", "text": "Modelos locais respondem sem que nada saia daqui.", "tag": "planejado", "icon": "processador"},
+             {"title": "Remoto, com permissão", "text": "Provedores externos só para o que a política libera, com a credencial guardada no cofre do sistema.", "tag": "planejado", "icon": "globo"},
+             {"title": "Sem respostas inventadas", "text": "Se nenhum provedor puder responder, o SAFRA diz isso.", "tag": "", "icon": "informacao"},
+         ], "links": [{"label": "Como vai funcionar", "href": "/inteligencia-artificial"}]},
+        {"key": "security", "enabled": True, "title": "Segurança e privacidade",
+         "text": "Proteções conferidas por testes automáticos a cada mudança.",
+         "items": [
+             {"title": "Serviços separados", "text": "Assistente e portal têm bancos, sessões e credenciais próprios; um não alcança o outro.", "tag": "implementado", "icon": "escudo"},
+             {"title": "Só neste computador", "text": "O assistente escuta apenas em 127.0.0.1 e recusa pedidos de outras origens.", "tag": "implementado", "icon": "cadeado"},
+             {"title": "Painel protegido", "text": "Senhas com scrypt, sessões com prazo, proteção contra CSRF e permissões conferidas no servidor.", "tag": "implementado", "icon": "usuarios"},
+         ], "links": [{"label": "Ler mais", "href": "/seguranca-e-privacidade"}]},
+        {"key": "architecture", "enabled": True, "title": "Arquitetura",
+         "text": "Dois serviços independentes. O que é seu fica no seu computador; o que é público fica no portal.",
+         "items": [], "links": [{"label": "Documentação", "href": "/documentacao"}]},
         {"key": "status", "enabled": True, "title": "Estado do projeto",
          "text": "O SAFRA 4 está em reconstrução. Cada parte é marcada pelo estado em que realmente está.",
          "items": [
-             {"title": "Base dos serviços", "text": "Configuração, registros, banco com migrações e cópia de segurança.", "tag": "implementado"},
-             {"title": "Portal e painel administrativo", "text": "Site público e gestão de conteúdo com permissões.", "tag": "implementado"},
-             {"title": "Núcleo do assistente", "text": "Conversa, memória, ferramentas e voz sobre a nova arquitetura.", "tag": "em desenvolvimento"},
-             {"title": "Aplicativo para Windows", "text": "Janela, bandeja e instalação.", "tag": "planejado"},
+             {"title": "Base dos serviços", "text": "Configuração, registros, banco com migrações e cópia de segurança.", "tag": "implementado", "icon": "banco"},
+             {"title": "Portal e painel", "text": "Site público e gestão de conteúdo com permissões.", "tag": "implementado", "icon": "globo"},
+             {"title": "Interface do assistente", "text": "Design system, interface principal e console, ligados à API local.", "tag": "implementado", "icon": "painel"},
+             {"title": "Gateway de IA e voz", "text": "Respostas, escolha de provedor e fala.", "tag": "planejado", "icon": "ia"},
          ], "links": []},
-        {"key": "features", "enabled": True, "title": "O que o SAFRA faz",
-         "text": "Um assistente local que conversa, lembra e age, sempre dentro das permissões que você define.",
-         "items": [
-             {"title": "Conversa por texto e voz", "text": "Em português, com reconhecimento e síntese de fala no próprio computador.", "tag": ""},
-             {"title": "Memória persistente", "text": "Lembretes, anotações e contexto guardados num banco privado.", "tag": ""},
-             {"title": "Ações controladas", "text": "Cada ação passa por permissão, confirmação quando necessário e verificação do resultado.", "tag": ""},
-         ], "links": [{"label": "Todas as funcionalidades", "href": "/funcionalidades"}]},
-        {"key": "hybrid_ai", "enabled": True, "title": "Inteligência artificial híbrida",
-         "text": "Modelos locais em primeiro lugar. Provedores remotos só quando você permitir, e nunca para "
-                 "conteúdo marcado como privado.",
-         "items": [], "links": [{"label": "Como funciona", "href": "/inteligencia-artificial"}]},
-        {"key": "security", "enabled": True, "title": "Segurança e privacidade",
-         "text": "O assistente e este portal são serviços separados, com bancos separados. O portal não tem como "
-                 "consultar os dados de quem usa o assistente.",
-         "items": [], "links": [{"label": "Ler mais", "href": "/seguranca-e-privacidade"}]},
-        {"key": "news", "enabled": True, "title": "Novidades", "text": "", "items": [],
+        {"key": "news", "enabled": True, "title": "Atualizações", "text": "", "items": [],
          "links": [{"label": "Todas as atualizações", "href": "/atualizacoes"}]},
-        {"key": "resources", "enabled": True, "title": "Documentação e downloads",
-         "text": "A documentação pública cresce junto com o projeto. Ainda não há instaladores publicados.",
-         "items": [], "links": [{"label": "Documentação", "href": "/documentacao"}, {"label": "Downloads", "href": "/downloads"}]},
+        {"key": "docs", "enabled": True, "title": "Documentação",
+         "text": "Como o projeto é organizado e como cada parte funciona. A documentação cresce junto com o código.",
+         "items": [], "links": [{"label": "Abrir a documentação", "href": "/documentacao"}, {"label": "Perguntas frequentes", "href": "/perguntas-frequentes"}]},
+        {"key": "downloads", "enabled": True, "title": "Downloads",
+         "text": "Os instaladores ainda não estão disponíveis: a licença do aplicativo está em análise.",
+         "items": [], "links": [{"label": "Página de downloads", "href": "/downloads"}]},
     ],
 }
 

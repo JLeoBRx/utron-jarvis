@@ -142,3 +142,41 @@ def test_admin_shell_reports_when_the_panel_is_not_built(tmp_path):
         assert response.status_code == 503 and "ainda não foi compilado" in response.text
     finally:
         portal.close()
+
+
+def test_institutional_homepage_has_every_section_in_order(portal):
+    """Fase 3: herói, apresentação, funcionalidades, IA híbrida, segurança, arquitetura, atualizações, documentação e downloads."""
+    html = portal.public.get("/").text
+    keys = ["presentation", "features", "hybrid_ai", "security", "architecture", "status", "news", "docs", "downloads"]
+    positions = [html.index(f'id="secao-{key}"') for key in keys]
+    assert positions == sorted(positions)
+    assert 'id="titulo-principal"' in html and html.index('id="titulo-principal"') < positions[0]
+    assert "SAFRA Assistant" in html and "SAFRA Portal" in html and "sem ligação" in html
+    assert "Instaladores ainda não publicados" in html and ".exe" not in html and ".msi" not in html
+    assert '<use href="/static/img/icons.svg#' in html and "<script" not in html
+
+
+def test_homepage_states_are_honest(portal):
+    """Nada planejado aparece como pronto: respostas de IA e voz levam o selo "planejado"."""
+    html = portal.public.get("/").text
+    for title in ("Respostas por IA", "Voz"):
+        card = html[html.index(f">{title}<"):]
+        card = card[: card.index("</li>")]
+        assert "selo--planejado" in card, title
+
+
+def test_highlight_icons_must_exist_in_the_icon_set(portal):
+    admin = portal.login("administrador")
+    home = admin.get("/homepage").json()
+    home["sections"][0]["items"][0]["icon"] = "foguete-inexistente"
+    assert admin.put("/homepage", json=home).status_code == 422
+    home["sections"][0]["items"][0]["icon"] = "escudo"
+    assert admin.put("/homepage", json=home).status_code == 200
+
+
+def test_fonts_and_icons_are_served_from_the_portal_itself(portal):
+    for path in ("/static/css/fonts.css", "/static/fonts/inter-latin-wght-normal.woff2", "/static/fonts/OFL-inter.txt",
+                 "/static/img/icons.svg"):
+        response = portal.public.get(path)
+        assert response.status_code == 200, path
+    assert 'url("../fonts/inter-latin-wght-normal.woff2")' in portal.public.get("/static/css/fonts.css").text

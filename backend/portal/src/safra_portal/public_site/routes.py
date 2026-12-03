@@ -79,7 +79,8 @@ def home(request: Request, db: Db = Depends(get_db)) -> HTMLResponse:
     context = base_context(request, db, path="/", title="SAFRA", description=home_data.get("subtitle", ""),
                            image_url=next(iter(image.values()))["url"] if image else "")
     context.update(home=home_data, hero_image=next(iter(image.values())) if image else None,
-                   news=content.public_list(db, "news", limit=home_data.get("featured_news", 3)))
+                   news=content.public_list(db, "news", limit=home_data.get("featured_news", 3)),
+                   downloads_blocked=not releases.RELEASE_PUBLICATION_ENABLED)
     return _html(request, "home.html", context)
 
 

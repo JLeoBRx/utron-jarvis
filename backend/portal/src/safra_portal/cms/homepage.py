@@ -1,6 +1,8 @@
 """Configurações públicas do site: página inicial, rodapé e contato. Tudo aqui é para ser publicado."""
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -13,7 +15,14 @@ from ..domain.models import Media, SiteSetting, utcnow
 from . import audit
 
 HOMEPAGE_KEY, SITE_KEY = "homepage", "site"
-SECTION_KEYS = ("features", "hybrid_ai", "security", "status", "news", "resources")
+# Ordem sugerida da página inicial. "resources" continua aceito para páginas iniciais salvas antes da Fase 3.
+SECTION_KEYS = ("presentation", "features", "hybrid_ai", "security", "architecture", "status", "news", "docs",
+                "downloads", "resources")
+SectionKey = Literal["presentation", "features", "hybrid_ai", "security", "architecture", "status", "news", "docs",
+                     "downloads", "resources"]
+# Ícones aceitos nos destaques: os do conjunto próprio, publicado em static/img/icons.svg (gerado do design system).
+_SPRITE = Path(__file__).resolve().parents[1] / "static" / "img" / "icons.svg"
+ICON_NAMES = frozenset(re.findall(r'<symbol id="([a-z-]+)"', _SPRITE.read_text(encoding="utf-8")))
 
 
 class Link(BaseModel):
@@ -32,11 +41,19 @@ class Highlight(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     text: str = Field(min_length=1, max_length=600)
     tag: Literal["", "implementado", "em desenvolvimento", "planejado"] = ""
+    icon: str = ""
+
+    @field_validator("icon")
+    @classmethod
+    def _icon(cls, value: str) -> str:
+        if value and value not in ICON_NAMES:
+            raise ValueError("ícone desconhecido")
+        return value
 
 
 class Section(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    key: Literal["features", "hybrid_ai", "security", "status", "news", "resources"]
+    key: SectionKey
     enabled: bool = True
     title: str = Field(min_length=1, max_length=120)
     text: str = Field(default="", max_length=800)
