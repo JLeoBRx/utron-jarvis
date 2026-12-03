@@ -1,4 +1,4 @@
-// Teste de ponta a ponta do SAFRA Portal num navegador real (Chromium via Playwright), contra o servidor real
+// Teste de ponta a ponta do Kobi Portal num navegador real (Chromium via Playwright), contra o servidor real
 // com o painel compilado. Iniciado por scripts/e2e/portal_e2e.py, que cria o banco temporário e o administrador.
 //
 // Variáveis: PORTAL_URL, ADMIN_EMAIL, ADMIN_PASSWORD, SHOTS_DIR (opcional: capturas para a documentação).
@@ -70,7 +70,7 @@ await step("administrador entra e vê o resumo", async () => {
   await page.getByRole("heading", { name: "Resumo" }).waitFor();
   await page.getByText("Páginas publicadas").waitFor();
   const cookies = await context.cookies();
-  const session = cookies.find((c) => c.name === "safra_portal_session");
+  const session = cookies.find((c) => c.name === "kobi_portal_session");
   assert.ok(session && session.httpOnly && session.sameSite === "Strict" && session.path === "/admin");
   await shot("admin-resumo");
 });

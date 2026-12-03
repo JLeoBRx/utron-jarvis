@@ -11,13 +11,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from safra_foundation import migrations
-from safra_foundation.database import make_engine
-from safra_foundation.errors import ConfigError, StorageError
+from kobi_foundation import migrations
+from kobi_foundation.database import make_engine
+from kobi_foundation.errors import ConfigError, StorageError
 
 REPO = Path(__file__).resolve().parents[2]
-ASSISTANT_SRC = REPO / "backend" / "assistant" / "src" / "safra"
-PORTAL_SRC = REPO / "backend" / "portal" / "src" / "safra_portal"
+ASSISTANT_SRC = REPO / "backend" / "kobi" / "src" / "kobi"
+PORTAL_SRC = REPO / "backend" / "portal" / "src" / "kobi_portal"
 
 
 def _imports(root: Path) -> set[str]:
@@ -36,31 +36,31 @@ def _source(root: Path) -> str:
 
 
 def _assistant(tmp_path):
-    from safra.api.app import create_app
-    from safra.core.config import load_settings
+    from kobi.api.app import create_app
+    from kobi.core.config import load_settings
     settings = load_settings(env={}, environment="test", data_dir=tmp_path / "assistant", log_to_file=False)
     return settings, create_app(settings)
 
 
 def _portal(tmp_path):
-    from safra_portal.api.app import create_app
-    from safra_portal.config import load_settings
+    from kobi_portal.api.app import create_app
+    from kobi_portal.config import load_settings
     settings = load_settings(env={}, environment="test", data_dir=tmp_path / "portal", log_to_file=False)
     return settings, create_app(settings)
 
 
 # ------------------------------------------------------------------ código
 def test_neither_service_imports_the_other():
-    assert "safra_portal" not in _imports(ASSISTANT_SRC)
-    assert "safra" not in _imports(PORTAL_SRC)
+    assert "kobi_portal" not in _imports(ASSISTANT_SRC)
+    assert "kobi" not in _imports(PORTAL_SRC)
     assert len(_imports(ASSISTANT_SRC)) > 3 and len(_imports(PORTAL_SRC)) > 5        # a leitura não voltou vazia
 
 
 def test_neither_service_mentions_the_other_ones_addresses_or_settings():
     assistant, portal = _source(ASSISTANT_SRC), _source(PORTAL_SRC)
-    for needle in ("SAFRA_PORTAL_", "47900", "safra_portal_session", "/admin/api", "portal.sqlite3"):
+    for needle in ("KOBI_PORTAL_", "47900", "kobi_portal_session", "/admin/api", "portal.sqlite3"):
         assert needle not in assistant, f"o Assistant menciona {needle}"
-    for needle in ("47800", "/api/v1/", "safra.sqlite3", "safra-assistant", "SAFRA_API_", "SAFRA_DATA_DIR"):
+    for needle in ("47800", "/api/v1/", "kobi.sqlite3", "kobi.api", "KOBI_API_", "KOBI_DATA_DIR"):
         assert needle not in portal, f"o Portal menciona {needle}"
 
 
@@ -96,17 +96,17 @@ def _run_without(blocked: str, code: str, tmp_path: Path) -> dict:
 
 def test_portal_starts_and_serves_without_the_assistant_installed(tmp_path):
     """Critérios 1 e 3."""
-    result = _run_without("safra", """
+    result = _run_without("kobi", """
         import os, pathlib
-        from safra_portal.api.app import create_app
-        from safra_portal.config import load_settings
+        from kobi_portal.api.app import create_app
+        from kobi_portal.config import load_settings
         s = load_settings(env={}, environment="test", data_dir=pathlib.Path(os.environ["TMP_DIR"]) / "p", log_to_file=False)
         with TestClient(create_app(s), base_url=s.public_base_url) as c:
             result["health"] = c.get("/healthz").json()
             result["home"] = c.get("/").status_code
             result["page"] = c.get("/sobre").status_code
             result["admin"] = c.get("/admin/api/pages").status_code
-        result["assistant_loaded"] = any(m == "safra" or m.startswith("safra.") for m in sys.modules)
+        result["assistant_loaded"] = any(m == "kobi" or m.startswith("kobi.") for m in sys.modules)
     """, tmp_path)
     assert result["health"]["status"] == "ok" and result["health"]["service"] == "portal"
     assert (result["home"], result["page"], result["admin"]) == (200, 200, 401)
@@ -115,14 +115,14 @@ def test_portal_starts_and_serves_without_the_assistant_installed(tmp_path):
 
 def test_assistant_starts_and_serves_without_the_portal_installed(tmp_path):
     """Critérios 2 e 4."""
-    result = _run_without("safra_portal", """
+    result = _run_without("kobi_portal", """
         import os, pathlib
-        from safra.api.app import create_app
-        from safra.core.config import load_settings
+        from kobi.api.app import create_app
+        from kobi.core.config import load_settings
         s = load_settings(env={}, environment="test", data_dir=pathlib.Path(os.environ["TMP_DIR"]) / "a", log_to_file=False)
         with TestClient(create_app(s), base_url=f"http://127.0.0.1:{s.api_port}") as c:
             result["health"] = c.get("/api/v1/health").json()
-        result["portal_loaded"] = any(m == "safra_portal" or m.startswith("safra_portal.") for m in sys.modules)
+        result["portal_loaded"] = any(m == "kobi_portal" or m.startswith("kobi_portal.") for m in sys.modules)
         result["jinja_loaded"] = "jinja2" in sys.modules
     """, tmp_path)
     assert result["health"]["status"] == "ok" and result["health"]["service"] == "assistant"
@@ -199,23 +199,23 @@ def test_databases_are_separate_files_with_separate_owners(tmp_path):
     assert {"users", "sessions", "contents", "media"} <= portal_tables
     assert not {"users", "sessions", "contents", "media", "roles"} & assistant_tables
     assert not {"conversations", "messages", "memories"} & portal_tables
-    assert assistant_tables & portal_tables == {"safra_service"}       # só a tabela que identifica o dono
+    assert assistant_tables & portal_tables == {"kobi_service"}       # só a tabela que identifica o dono
 
 
 def test_default_data_folders_are_different():
-    from safra.core.config import load_settings as assistant_settings
-    from safra_portal.config import load_settings as portal_settings
+    from kobi.core.config import load_settings as assistant_settings
+    from kobi_portal.config import load_settings as portal_settings
     env = {"LOCALAPPDATA": "/tmp/appdata", "XDG_DATA_HOME": "/tmp/xdg"}
     assert assistant_settings(env=env).data_dir != portal_settings(env=env).data_dir
 
 
 def test_each_service_refuses_the_other_ones_database(tmp_path):
-    from safra.api.app import create_app as create_assistant
-    from safra.core.config import load_settings as assistant_settings
-    from safra.storage import MIGRATIONS as ASSISTANT_MIGRATIONS
-    from safra_portal.api.app import create_app as create_portal
-    from safra_portal.config import load_settings as portal_settings
-    from safra_portal.infrastructure import MIGRATIONS as PORTAL_MIGRATIONS
+    from kobi.api.app import create_app as create_assistant
+    from kobi.core.config import load_settings as assistant_settings
+    from kobi.storage import MIGRATIONS as ASSISTANT_MIGRATIONS
+    from kobi_portal.api.app import create_app as create_portal
+    from kobi_portal.config import load_settings as portal_settings
+    from kobi_portal.infrastructure import MIGRATIONS as PORTAL_MIGRATIONS
 
     portal_db = "sqlite:///" + (tmp_path / "do-portal.sqlite3").as_posix()
     engine = make_engine(portal_db)
@@ -238,14 +238,14 @@ def test_each_service_refuses_the_other_ones_database(tmp_path):
 
 
 def test_the_assistant_never_accepts_a_database_server(tmp_path):
-    from safra.core.config import load_settings
+    from kobi.core.config import load_settings
     with pytest.raises(ConfigError):
-        load_settings(env={"SAFRA_DATABASE_URL": "postgresql://portal:x@servidor/portal"}, data_dir=tmp_path)
+        load_settings(env={"KOBI_DATABASE_URL": "postgresql://portal:x@servidor/portal"}, data_dir=tmp_path)
 
 
 # ------------------------------------------------------------------ sessões, credenciais e configuração
 def test_a_portal_session_means_nothing_to_the_assistant(tmp_path):
-    from safra_portal.infrastructure.db import transaction
+    from kobi_portal.infrastructure.db import transaction
     portal_settings, portal_app = _portal(tmp_path)
     assistant_settings, assistant_app = _assistant(tmp_path)
     with TestClient(portal_app, base_url=portal_settings.public_base_url) as portal:
@@ -256,21 +256,21 @@ def test_a_portal_session_means_nothing_to_the_assistant(tmp_path):
                             headers={"Origin": portal_settings.public_base_url})
         assert login.status_code == 200
         cookie_header = login.headers["set-cookie"]
-        token = portal.cookies.get("safra_portal_session")
-    assert "Path=/admin" in cookie_header and "safra_portal_session" in cookie_header
+        token = portal.cookies.get("kobi_portal_session")
+    assert "Path=/admin" in cookie_header and "kobi_portal_session" in cookie_header
     with TestClient(assistant_app, base_url=f"http://127.0.0.1:{assistant_settings.api_port}") as assistant:
-        with_cookie = assistant.get("/api/v1/health", headers={"Cookie": f"safra_portal_session={token}"})
+        with_cookie = assistant.get("/api/v1/health", headers={"Cookie": f"kobi_portal_session={token}"})
         without = assistant.get("/api/v1/health")
         assert with_cookie.json() == without.json()               # o cookie do Portal não muda nada
         assert "set-cookie" not in with_cookie.headers
 
 
 def test_configuration_prefixes_do_not_leak_between_services(tmp_path):
-    from safra.core.config import Settings as AssistantSettings, load_settings as assistant_settings
-    from safra_portal.config import Settings as PortalSettings, load_settings as portal_settings
+    from kobi.core.config import Settings as AssistantSettings, load_settings as assistant_settings
+    from kobi_portal.config import Settings as PortalSettings, load_settings as portal_settings
     assert not any(name.startswith("portal") for name in AssistantSettings.model_fields)
     assert not any(name.startswith(("api_", "assistant")) for name in PortalSettings.model_fields)
-    env = {"SAFRA_API_PORT": "50111", "SAFRA_PORTAL_PORT": "50222", "SAFRA_LOG_LEVEL": "DEBUG", "SAFRA_PORTAL_LOG_LEVEL": "ERROR"}
+    env = {"KOBI_API_PORT": "50111", "KOBI_PORTAL_PORT": "50222", "KOBI_LOG_LEVEL": "DEBUG", "KOBI_PORTAL_LOG_LEVEL": "ERROR"}
     a = assistant_settings(env=env, data_dir=tmp_path / "a")
     p = portal_settings(env=env, data_dir=tmp_path / "p")
     assert (a.api_port, a.log_level) == (50111, "DEBUG") and (p.port, p.log_level) == (50222, "ERROR")

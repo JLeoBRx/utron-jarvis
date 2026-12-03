@@ -36,6 +36,9 @@ escrito antes da missão de reconstrução integral. A última seção diz o que
 | AD-22 | Conteúdo do CMS em blocos tipados, nunca HTML | decidida |
 | AD-23 | Publicação de instaladores bloqueada no código até a decisão de licença | decidida |
 | AD-24 | Dependências: versões publicadas há pelo menos duas semanas, arquivos de trava | decidida |
+| AD-25 | API local do assistente: guarda de origem para pedidos que alteram dados | decidida (Fase 3) |
+| AD-26 | **Kobi IA substitui o Jarvis e o Safra**: um produto, sobre a base modular do Safra | **definida** (autor, 03/12/2026) |
+| AD-27 | Banco central único do Kobi; os dados do Jarvis e do Safra entram por importação rastreável | decidida |
 
 ---
 
@@ -341,4 +344,44 @@ instalador real. O cadastro de versões funciona; a tentativa de publicar é rec
 pacote comprometido recém-publicado), e ficam travadas (`package-lock.json`, `Cargo.lock`). As versões Python
 testadas ficam em `backend/requirements.lock`. Cada dependência direta nova é justificada no inventário de
 licenças.
+
+---
+
+## Atualizações de 03/12/2026 (Kobi IA)
+
+### AD-25 — guarda de origem na API local
+
+**Contexto.** O assistente escuta só em 127.0.0.1 e confere o `Host`, mas qualquer página aberta no navegador
+poderia mandar o navegador gravar algo na API local. **Decisão.** Pedidos que alteram dados são recusados se o
+`Origin` existir e não for a própria interface, se `Sec-Fetch-Site` for `cross-site` ou se o corpo não for JSON
+(formulários de outros sites não enviam JSON sem pré-verificação, e a API não responde a CORS). Pedidos sem `Origin`
+vêm de programas deste computador. Sessões locais continuam previstas. Implementada e testada na Fase 3.
+
+### AD-26 — Kobi IA substitui o Jarvis e o Safra
+
+**Contexto.** Diretriz do autor de 03/12/2026: um só produto, aproveitando o máximo dos dois projetos, sem duplicar
+código nem manter sistemas conflitantes. Auditoria e matriz em `docs/kobi/`. **Decisão.**
+- A base modular do Safra (serviços isolados, API, migrações com backup, interface web, design system, portal) é o
+  esqueleto do Kobi, porque é a única com API, contrato e testes por rota; ela foi renomeada no lugar, sem cópia.
+- As capacidades do Jarvis (modelos, memória rica, memória pessoal e lembretes, executor com permissões,
+  habilidades, voz, análises) entram como módulos do Kobi, portadas uma a uma com os testes de origem como
+  especificação. O Jarvis (`ULTRON/`) fica intacto e executável até a validação.
+- Nomes: pacotes `kobi`, `kobi_portal`, `kobi_foundation`, `@kobi/*`; comandos `kobi` e `kobi-portal`; variáveis
+  `KOBI_*`; pasta de dados nova (`%LOCALAPPDATA%\Kobi`). Os nomes de papel dos serviços nos bancos
+  (`assistant`, `portal`) continuam.
+- O Portal continua como site público do Kobi, em servidor e banco próprios (AD-02 mantida). Decisão aberta: o
+  autor pode retirá-lo.
+- Prioridade ao gratuito: Ollama local é o provedor padrão; provedores remotos pagos ficam desligados por padrão.
+**Alternativa rejeitada:** manter o Jarvis como base e acoplar a interface nova — perpetuaria o monólito sem API.
+**Versão:** a numeração segue a linhagem (4.0.0.dev0).
+
+### AD-27 — banco central único e importação rastreável
+
+**Decisão.** O Kobi tem um banco central (`kobi.sqlite3`). Os bancos do Jarvis (`ultron.sqlite3`) e do Safra
+(`safra.sqlite3`) são abertos **só para leitura** e importados por um módulo próprio (`kobi.migration`), que:
+marca a origem de cada registro; é idempotente (importar de novo não duplica); registra conflitos (por exemplo, a
+mesma preferência com valores diferentes) em vez de escolher em silêncio; recusa conteúdo que parece segredo; e
+guarda, como registros importados consultáveis, tudo o que ainda não tem destino no Kobi (objetivos, grafo,
+automações, análises, consumo de modelos, rede, imagens, dados do robô removido). Nada se perde, e nada é misturado
+sem resolução. Antes de gravar, o importador faz backup do banco do Kobi e pode rodar em simulação.
 

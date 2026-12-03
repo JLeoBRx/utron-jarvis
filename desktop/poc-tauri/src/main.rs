@@ -1,10 +1,10 @@
-//! SAFRA — prova de conceito da casca do desktop em Tauri.
+//! Kobi — prova de conceito da casca do desktop em Tauri.
 //!
 //! Avalia, para a decisão AD-07: janela com a interface web local, ícone na bandeja com menu, fechar a janela
 //! recolhendo para a bandeja, notificação nativa, instância única, e um processo do Assistant iniciado,
 //! supervisionado e encerrado pela casca. O áudio fica no processo do Assistant (Python), não na casca.
 //!
-//! `--self-test`: grava em SAFRA_POC_REPORT (ou na saída padrão) os tempos medidos e o resultado de cada item,
+//! `--self-test`: grava em KOBI_POC_REPORT (ou na saída padrão) os tempos medidos e o resultado de cada item,
 //! para o instrumento `desktop/measure_shell.py`.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -49,8 +49,8 @@ fn backend_health(port: u16) -> Result<(u128, Value), String> {
 }
 
 fn start_backend() -> Result<Option<Child>, String> {
-    let Ok(program) = std::env::var("SAFRA_POC_BACKEND") else { return Ok(None) };
-    let args: Vec<String> = std::env::var("SAFRA_POC_BACKEND_ARGS").unwrap_or_default()
+    let Ok(program) = std::env::var("KOBI_POC_BACKEND") else { return Ok(None) };
+    let args: Vec<String> = std::env::var("KOBI_POC_BACKEND_ARGS").unwrap_or_default()
         .split_whitespace().map(str::to_string).collect();
     Command::new(program).args(args).spawn().map(Some).map_err(|e| format!("não foi possível iniciar o Assistant: {e}"))
 }
@@ -71,7 +71,7 @@ fn show_main(app: &AppHandle) {
 }
 
 fn notify(app: &AppHandle, body: &str) -> Result<(), String> {
-    app.notification().builder().title("SAFRA").body(body).show().map_err(|e| e.to_string())
+    app.notification().builder().title("Kobi").body(body).show().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -114,7 +114,7 @@ fn ui_ready(app: AppHandle, shell: State<'_, Shell>) -> Value {
         "platform": std::env::consts::OS,
     });
     let line = format!("SELFTEST_READY {report}");
-    match std::env::var("SAFRA_POC_REPORT") {
+    match std::env::var("KOBI_POC_REPORT") {
         Ok(path) => { let _ = std::fs::write(path, &line); }
         Err(_) => println!("{line}"),
     }
@@ -123,7 +123,7 @@ fn ui_ready(app: AppHandle, shell: State<'_, Shell>) -> Value {
 
 fn main() {
     let self_test = std::env::args().any(|a| a == "--self-test");
-    let port: u16 = std::env::var("SAFRA_POC_BACKEND_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(47800);
+    let port: u16 = std::env::var("KOBI_POC_BACKEND_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(47800);
     let shell = Shell { started: Instant::now(), self_test, backend: Mutex::new(None), backend_port: port, tray_ok: Mutex::new(None) };
 
     let app = tauri::Builder::default()
@@ -136,12 +136,12 @@ fn main() {
                 Ok(child) => *state.backend.lock().expect("trava do processo") = child,
                 Err(error) => eprintln!("{error}"),
             }
-            let show = MenuItem::with_id(app, "mostrar", "Mostrar o SAFRA", true, None::<&str>)?;
+            let show = MenuItem::with_id(app, "mostrar", "Mostrar o Kobi", true, None::<&str>)?;
             let test = MenuItem::with_id(app, "notificar", "Enviar notificação de teste", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "sair", "Sair", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &test, &quit])?;
             let tray = TrayIconBuilder::with_id("principal")
-                .tooltip("SAFRA (prova de conceito)")
+                .tooltip("Kobi (prova de conceito)")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {

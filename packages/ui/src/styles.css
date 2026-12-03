@@ -1,4 +1,4 @@
-/* Componentes do SAFRA (packages/ui). Cores, medidas e tempos vêm só dos tokens (@safra/design-tokens). */
+/* Componentes do Kobi (packages/ui). Cores, medidas e tempos vêm só dos tokens (@kobi/design-tokens). */
 
 .ui-oculto {
   position: absolute !important;
@@ -298,7 +298,7 @@
   .ui-navegacao__pendencias { position: absolute; top: 0; right: 8px; }
 }
 
-/* ------------------------------------------------------------------ símbolo do SAFRA */
+/* ------------------------------------------------------------------ símbolo do Kobi */
 .ui-simbolo { position: relative; display: inline-grid; justify-items: center; gap: var(--espaco-3); flex: none; }
 .ui-simbolo svg { display: block; overflow: visible; }
 .ui-simbolo__fundo { fill: var(--cor-vermelho-profundo); transition: fill var(--tempo-simbolo) var(--curva-suave); }

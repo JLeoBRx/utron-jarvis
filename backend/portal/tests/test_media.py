@@ -1,6 +1,6 @@
 import pytest
 
-from safra_portal.media.service import clean_name, dimensions, sniff
+from kobi_portal.media.service import clean_name, dimensions, sniff
 
 from conftest import make_png, page_data
 

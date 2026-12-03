@@ -24,7 +24,7 @@ type LockEntry = {
 export function thirdPartyNotices(options: { title: string; publicPath: string }): Plugin {
   const fileName = "licencas-de-terceiros.txt";
   return {
-    name: "safra-avisos-de-licenca",
+    name: "kobi-avisos-de-licenca",
     apply: "build",
     generateBundle(_output, bundle) {
       const appDir = process.cwd();
@@ -57,7 +57,7 @@ export function thirdPartyNotices(options: { title: string; publicPath: string }
           // pacote do próprio workspace: o código é deste projeto; seguem-se as dependências dele
           key = entry.resolved;
           entry = lock.packages[key] ?? {};
-          if (name === "@safra/design-tokens") usesFonts = true;
+          if (name === "@kobi/design-tokens") usesFonts = true;
           for (const dep of Object.keys({ ...entry.dependencies, ...entry.peerDependencies })) queue.push([dep, key]);
           continue;
         }

@@ -1,9 +1,9 @@
-"""Sobe um SAFRA Portal descartável e roda o teste de ponta a ponta do navegador contra ele.
+"""Sobe um Kobi Portal descartável e roda o teste de ponta a ponta do navegador contra ele.
 
 Uso:  python scripts/e2e/portal_e2e.py [--shots PASTA] [--node-path CAMINHO]
 
 * banco, mídia e logs em pasta temporária; nada fica no computador depois;
-* o administrador é criado pelo comando oficial (`safra-portal create-admin`), com senha gerada na hora;
+* o administrador é criado pelo comando oficial (`kobi-portal create-admin`), com senha gerada na hora;
 * exige o painel compilado em apps/admin/dist e o pacote `playwright` do Node com o Chromium.
 """
 from __future__ import annotations
@@ -35,16 +35,16 @@ def main() -> int:
     parser.add_argument("--node-path", default=os.environ.get("NODE_PATH", ""), help="onde está o pacote playwright")
     args = parser.parse_args()
     if not (REPO / "apps" / "admin" / "dist" / "index.html").is_file():
-        print("Compile o painel antes: npm ci && npm run build -w @safra/admin (na raiz)", file=sys.stderr)
+        print("Compile o painel antes: npm ci && npm run build -w @kobi/admin (na raiz)", file=sys.stderr)
         return 2
-    folder = Path(tempfile.mkdtemp(prefix="safra-portal-e2e-"))
+    folder = Path(tempfile.mkdtemp(prefix="kobi-portal-e2e-"))
     port = free_port()
-    env = {**os.environ, "SAFRA_PORTAL_DATA_DIR": str(folder), "SAFRA_PORTAL_ENVIRONMENT": "test",
-           "SAFRA_PORTAL_PORT": str(port), "SAFRA_PORTAL_LOG_TO_FILE": "0",
-           "SAFRA_PORTAL_ADMIN_DIST": str(REPO / "apps" / "admin" / "dist")}
+    env = {**os.environ, "KOBI_PORTAL_DATA_DIR": str(folder), "KOBI_PORTAL_ENVIRONMENT": "test",
+           "KOBI_PORTAL_PORT": str(port), "KOBI_PORTAL_LOG_TO_FILE": "0",
+           "KOBI_PORTAL_ADMIN_DIST": str(REPO / "apps" / "admin" / "dist")}
     email = "e2e@exemplo.test"
     password = "e2e-" + secrets.token_urlsafe(18)          # gerada na hora; nunca gravada
-    cli = [sys.executable, "-m", "safra_portal.api.cli"]
+    cli = [sys.executable, "-m", "kobi_portal.api.cli"]
     created = subprocess.run(cli + ["create-admin", "--email", email, "--name", "Administrador E2E", "--password-stdin"],
                              input=password + "\n", text=True, capture_output=True, env=env, timeout=120)
     if created.returncode != 0:

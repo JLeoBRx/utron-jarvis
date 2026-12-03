@@ -64,7 +64,7 @@ export async function api<T>(method: string, path: string, body?: Body, init: { 
   if (!response.ok) {
     const error = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown>; correlation_id?: string } })?.error;
     throw new ApiError(response.status, error?.code ?? "erro_http", error?.message ?? `O servidor respondeu ${response.status}.`,
-      error?.details ?? {}, error?.correlation_id ?? response.headers.get("X-SAFRA-Correlacao") ?? "");
+      error?.details ?? {}, error?.correlation_id ?? response.headers.get("X-Kobi-Correlacao") ?? "");
   }
   return data as T;
 }

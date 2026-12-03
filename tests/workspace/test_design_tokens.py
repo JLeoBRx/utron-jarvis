@@ -30,8 +30,8 @@ def test_generated_css_is_in_sync_with_the_source():
 
 def test_stylesheets_use_tokens_instead_of_loose_colours():
     """Nos estilos, cor só vem de variável. Exceções: transparências em rgba() e o arquivo de tokens gerado."""
-    sheets = [REPO / "backend" / "portal" / "src" / "safra_portal" / "static" / "css" / "site.css"]
-    for folder in (REPO / "apps" / "admin" / "src", REPO / "apps" / "assistant" / "src", REPO / "packages" / "ui" / "src"):
+    sheets = [REPO / "backend" / "portal" / "src" / "kobi_portal" / "static" / "css" / "site.css"]
+    for folder in (REPO / "apps" / "admin" / "src", REPO / "apps" / "kobi" / "src", REPO / "packages" / "ui" / "src"):
         if folder.is_dir():
             sheets += [p for p in folder.rglob("*.css") if p.name != "tokens.css"]
     assert len(sheets) >= 4

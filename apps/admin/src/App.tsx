@@ -96,7 +96,7 @@ function Shell({ route }: { route: string[] }) {
     <div className="painel">
       <a className="pular" href="#principal" onClick={(e) => { e.preventDefault(); document.getElementById("principal")?.focus(); }}>Pular para o conteúdo</a>
       <header className="painel__topo">
-        <a className="marca" href={href("")}><Symbol size={30} /><span>SAFRA</span><small>painel</small></a>
+        <a className="marca" href={href("")}><Symbol size={30} /><span>Kobi</span><small>painel</small></a>
         <button type="button" className="botao botao--discreto painel__menu" aria-expanded={menuOpen} aria-controls="navegacao"
           onClick={() => setMenuOpen((open) => !open)}>Menu</button>
         <div className="painel__usuario">

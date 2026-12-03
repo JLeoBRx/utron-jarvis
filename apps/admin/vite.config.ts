@@ -7,7 +7,7 @@ import { thirdPartyNotices } from "../../scripts/web/third-party-notices";
 // Em desenvolvimento, `npm run dev` repassa /admin/api, /media e /static ao Portal local.
 export default defineConfig({
   base: "/admin/",
-  plugins: [react(), thirdPartyNotices({ title: "Painel administrativo do SAFRA", publicPath: "/admin/" })],
+  plugins: [react(), thirdPartyNotices({ title: "Painel administrativo do Kobi", publicPath: "/admin/" })],
   build: { outDir: "dist", emptyOutDir: true, sourcemap: false, assetsInlineLimit: 0 },
   server: {
     port: 5173,

@@ -1,5 +1,5 @@
 """Gera os artefatos da identidade visual a partir da fonte única (`tokens.json`, `icons.json`, `symbol.json`,
-`fonts/`) e os copia para quem usa: o pacote npm `@safra/design-tokens` (painel e interface do Assistant) e o
+`fonts/`) e os copia para quem usa: o pacote npm `@kobi/design-tokens` (painel e interface do Assistant) e o
 site público do Portal, que é Python e não passa pelo npm.
 
 Uso: python packages/design-tokens/build.py [--check]
@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 GENERATED = HERE / "generated"
-PORTAL = REPO / "backend" / "portal" / "src" / "safra_portal"
+PORTAL = REPO / "backend" / "portal" / "src" / "kobi_portal"
 FONTS = ("inter-latin-wght-normal.woff2", "jetbrains-mono-latin-wght-normal.woff2",
          "OFL-inter.txt", "OFL-jetbrains-mono.txt")
 FONT_FACES = (("Inter Variable", "inter-latin-wght-normal.woff2"),
@@ -113,7 +113,7 @@ def icons_sprite(icons: dict) -> str:
 def symbol_svg(symbol: dict, tokens: dict) -> str:
     color, icon = tokens["color"], symbol["icone"]
     lines = "".join(f'<path d="{d}" opacity="{symbol["opacidades"][i]}"/>' for i, d in enumerate(icon["sulcos"]))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{symbol["viewBox"]}" role="img" aria-label="SAFRA">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{symbol["viewBox"]}" role="img" aria-label="Kobi">'
             f'<!-- {HEADER} -->'
             f'<rect {_attrs(symbol["profundidade"])} fill="{color["vermelho-profundo"]}"/>'
             f'<rect {_attrs(symbol["placa"])} fill="{color["superficie"]}" stroke="{color["borda"]}"/>'
@@ -131,7 +131,7 @@ def symbol_macro(symbol: dict) -> str:
     plates = (f'<rect class="simbolo__fundo" {_attrs(symbol["profundidade"])}/>'
               f'<rect class="simbolo__placa" {_attrs(symbol["placa"])}/>')
     return (f"{{# {HEADER} #}}\n"
-            "{# Símbolo do SAFRA (estudo \"Sulcos\"). Tamanho \"pequeno\" usa a versão de ícone, com três sulcos. #}\n"
+            "{# Símbolo do Kobi (estudo \"Sulcos\"). Tamanho \"pequeno\" usa a versão de ícone, com três sulcos. #}\n"
             '{% macro symbol(size="medio", label="", state="") %}\n'
             f"{head}{plates}\n"
             f'{{% if size == "pequeno" %}}{group(symbol["icone"]["sulcos"], symbol["icone"]["espessura"])}'

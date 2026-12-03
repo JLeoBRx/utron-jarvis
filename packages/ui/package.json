@@ -1,8 +1,8 @@
 {
-  "name": "@safra/ui",
+  "name": "@kobi/ui",
   "private": true,
   "version": "4.0.0-dev.0",
-  "description": "Componentes de interface do SAFRA (React + TypeScript), compartilhados pelo painel do Portal e pela interface do Assistant. Biblioteca: não conhece nenhum dos serviços.",
+  "description": "Componentes de interface do Kobi (React + TypeScript), compartilhados pelo painel do Portal e pela interface do Assistant. Biblioteca: não conhece nenhum dos serviços.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@safra/design-tokens": "4.0.0-dev.0"
+    "@kobi/design-tokens": "4.0.0-dev.0"
   },
   "peerDependencies": {
     "react": "19.3.1",

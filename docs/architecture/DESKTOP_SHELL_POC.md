@@ -2,20 +2,20 @@
 
 Data: 15/11/2026. Decisão correspondente: **AD-07, aberta**. Nada aqui migra o aplicativo: as duas cascas são
 provas de conceito isoladas em `desktop/`, que abrem a mesma página (`desktop/poc-ui/`) e conversam com o
-mesmo SAFRA Assistant pela rota de saúde, em `127.0.0.1`.
+mesmo Kobi pela rota de saúde, em `127.0.0.1`.
 
 ## 1. O que cada prova de conceito faz
 
 | Item pedido | Tauri (`desktop/poc-tauri`) | QtWebEngine (`desktop/poc-qt/shell.py`) |
 |---|---|---|
-| Inicialização | inicia o Assistant como processo filho (`SAFRA_POC_BACKEND`), abre a janela, confere a saúde | igual |
+| Inicialização | inicia o Assistant como processo filho (`KOBI_POC_BACKEND`), abre a janela, confere a saúde | igual |
 | Encerramento | ao sair, encerra o Assistant e espera o processo terminar | igual |
 | Instância única | `tauri-plugin-single-instance`: a segunda execução traz a primeira janela para a frente | não implementado |
 | Área de notificação (bandeja) | ícone com menu "Abrir" e "Sair" | ícone com o mesmo menu, quando o sistema oferece bandeja |
 | Notificações | `tauri-plugin-notification` | `QSystemTrayIcon.showMessage` |
 | Comunicação com o backend local | HTTP em `127.0.0.1`, porta configurável; a página pede ao processo da casca, que consulta o Assistant | igual |
 | Áudio e microfone | **não testados**: por desenho, captura e síntese ficam no processo do Assistant (Python), não na casca; a casca só exibiria o nível de áudio recebido por evento | idem |
-| Autoteste | `--self-test` grava `SELFTEST_READY {…}` no arquivo de `SAFRA_POC_REPORT` depois que a página carrega | igual |
+| Autoteste | `--self-test` grava `SELFTEST_READY {…}` no arquivo de `KOBI_POC_REPORT` depois que a página carrega | igual |
 
 Permissões do Tauri (`capabilities/default.json`): só os comandos da própria prova de conceito e o envio de
 notificações. A página não tem acesso a arquivos, *shell* ou rede externa; a CSP limita a origem ao próprio

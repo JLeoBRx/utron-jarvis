@@ -55,7 +55,7 @@ describe("cliente da API do painel", () => {
   });
 
   it("não quebra quando o servidor responde sem JSON", async () => {
-    vi.stubGlobal("fetch", respond(502, undefined, { "X-SAFRA-Correlacao": "c-9" }));
+    vi.stubGlobal("fetch", respond(502, undefined, { "X-Kobi-Correlacao": "c-9" }));
     const error = await failure(get("/dashboard"));
     expect(error.status).toBe(502);
     expect(error.code).toBe("erro_http");

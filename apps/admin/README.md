@@ -1,4 +1,4 @@
-# SAFRA Portal — painel administrativo
+# Kobi Portal — painel administrativo
 
 Interface do CMS em React + TypeScript (decisão AD-06). É compilada para arquivos estáticos que o próprio Portal
 serve em `/admin/`, na mesma origem da API: sem CORS, com o cookie de sessão `SameSite=Strict` e a política de

@@ -1,8 +1,8 @@
 {
-  "name": "@safra/admin",
+  "name": "@kobi/admin",
   "private": true,
   "version": "4.0.0-dev.0",
-  "description": "SAFRA Portal — painel administrativo (CMS). Compilado para arquivos estáticos servidos pelo Portal em /admin/.",
+  "description": "Kobi Portal — painel administrativo (CMS). Compilado para arquivos estáticos servidos pelo Portal em /admin/.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@safra/design-tokens": "4.0.0-dev.0",
-    "@safra/ui": "4.0.0-dev.0",
+    "@kobi/design-tokens": "4.0.0-dev.0",
+    "@kobi/ui": "4.0.0-dev.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

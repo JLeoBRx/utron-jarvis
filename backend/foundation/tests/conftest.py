@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from safra_foundation.database import make_engine
-from safra_foundation.migrations import MigrationSet
+from kobi_foundation.database import make_engine
+from kobi_foundation.migrations import MigrationSet
 
 MIGRATIONS = MigrationSet(service="teste", directory=Path(__file__).resolve().parent / "fixture_migrations")
 

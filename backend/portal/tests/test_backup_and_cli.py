@@ -3,10 +3,10 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
-from safra_foundation import backup
-from safra_foundation.database import sqlite_path
-from safra_portal.api import cli
-from safra_portal.api.app import create_app
+from kobi_foundation import backup
+from kobi_foundation.database import sqlite_path
+from kobi_portal.api import cli
+from kobi_portal.api.app import create_app
 
 from conftest import PASSWORD, Portal, page_data
 
@@ -18,12 +18,12 @@ def test_backup_can_be_restored(settings):
     page = admin.post("/pages", json=page_data(title="Antes do desastre")).json()
     admin.post(f"/pages/{page['id']}/publish")
     database = sqlite_path(settings.database_url)
-    saved = backup.backup_sqlite(database, settings.backups_dir, reason="teste", prefix="safra-portal")
+    saved = backup.backup_sqlite(database, settings.backups_dir, reason="teste", prefix="kobi-portal")
     admin.delete(f"/pages/{page['id']}", json={"confirm_slug": "pagina-de-teste"})
     assert portal.public.get("/pagina-de-teste").status_code == 404
     portal.close()                                                    # restauração com o serviço parado
 
-    safety = backup.restore_sqlite(saved.path, database, safety_dir=settings.backups_dir, prefix="safra-portal")
+    safety = backup.restore_sqlite(saved.path, database, safety_dir=settings.backups_dir, prefix="kobi-portal")
     assert safety is not None and backup.verify_sqlite(safety.path)
     restored = Portal(settings)
     try:
@@ -35,9 +35,9 @@ def test_backup_can_be_restored(settings):
 
 
 def _env(monkeypatch, settings):
-    monkeypatch.setenv("SAFRA_PORTAL_DATA_DIR", str(settings.data_dir))
-    monkeypatch.setenv("SAFRA_PORTAL_ENVIRONMENT", "test")
-    monkeypatch.setenv("SAFRA_PORTAL_LOG_TO_FILE", "0")
+    monkeypatch.setenv("KOBI_PORTAL_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("KOBI_PORTAL_ENVIRONMENT", "test")
+    monkeypatch.setenv("KOBI_PORTAL_LOG_TO_FILE", "0")
 
 
 def test_cli_creates_the_first_administrator_without_any_default(settings, monkeypatch, capsys):
@@ -79,7 +79,7 @@ def test_cli_recovery_token_and_seed(settings, monkeypatch, capsys):
 
 def test_cli_reports_configuration_errors_without_a_traceback(monkeypatch, capsys, settings):
     _env(monkeypatch, settings)
-    monkeypatch.setenv("SAFRA_PORTAL_PORT", "abc")
+    monkeypatch.setenv("KOBI_PORTAL_PORT", "abc")
     assert cli.main(["check"]) == 2
     assert "Configuração inválida" in capsys.readouterr().err
     with pytest.raises(SystemExit):

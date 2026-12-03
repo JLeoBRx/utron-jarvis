@@ -4,8 +4,8 @@ import re
 import pytest
 from starlette.routing import Route
 
-from safra_portal.api import admin as admin_api
-from safra_portal.domain import permissions
+from kobi_portal.api import admin as admin_api
+from kobi_portal.domain import permissions
 
 from conftest import page_data
 

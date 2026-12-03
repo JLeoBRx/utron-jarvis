@@ -32,7 +32,7 @@ def fake_unprotect(data: bytes) -> bytes:
 @pytest.fixture
 def machine(tmp_path: Path) -> dict:
     """Um 'computador' com dados do assistente antigo e do Safra, inclusive um banco em WAL aberto."""
-    home = tmp_path / "usuario"
+    home = tmp_path / "usuário com espaço"          # caminhos com acento e espaço, como no Windows
     local = home / "AppData" / "Local"
     data = local / LEGACY_DATA
     (data / "logs").mkdir(parents=True)

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { ICONS, type IconName } from "@safra/design-tokens/icons";
+import { ICONS, type IconName } from "@kobi/design-tokens/icons";
 
 export type { IconName };
 
@@ -13,7 +13,7 @@ export type IconProps = {
   className?: string;
 };
 
-/** Ícone do conjunto próprio do SAFRA (packages/design-tokens/icons.json). Herda a cor do texto. */
+/** Ícone do conjunto próprio do Kobi (packages/design-tokens/icons.json). Herda a cor do texto. */
 export function Icon({ name, size = 20, label, className }: IconProps) {
   const nodes = ICONS[name];
   return (

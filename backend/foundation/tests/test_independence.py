@@ -2,8 +2,8 @@
 import ast
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "safra_foundation"
-SERVICES = {"safra", "safra_portal"}
+SRC = Path(__file__).resolve().parents[1] / "src" / "kobi_foundation"
+SERVICES = {"kobi", "kobi_portal"}
 
 
 def test_foundation_imports_neither_service():

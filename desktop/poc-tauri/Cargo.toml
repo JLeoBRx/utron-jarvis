@@ -1,8 +1,8 @@
 [package]
-name = "safra-poc-tauri"
+name = "kobi-poc-tauri"
 version = "0.1.0"
 edition = "2021"
-description = "SAFRA — prova de conceito da casca do desktop em Tauri (não é o aplicativo)"
+description = "Kobi — prova de conceito da casca do desktop em Tauri (não é o aplicativo)"
 publish = false
 
 [build-dependencies]

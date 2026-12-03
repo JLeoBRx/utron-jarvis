@@ -3,10 +3,10 @@ import sqlite3
 import pytest
 from sqlalchemy import inspect, text
 
-from safra_foundation import backup, migrations
-from safra_foundation.database import make_engine, ping, sqlite_path
-from safra_foundation.errors import StorageError
-from safra_foundation.migrations import MigrationSet
+from kobi_foundation import backup, migrations
+from kobi_foundation.database import make_engine, ping, sqlite_path
+from kobi_foundation.errors import StorageError
+from kobi_foundation.migrations import MigrationSet
 
 
 def test_sqlite_connections_use_wal_and_foreign_keys(engine):
@@ -42,7 +42,7 @@ def test_upgrade_is_idempotent(engine, migrations_set, backups_dir):
     migrations.upgrade(engine, migrations_set, backups_dir=backups_dir)
     again = migrations.upgrade(engine, migrations_set, backups_dir=backups_dir)
     assert not again.changed and again.backup is None
-    assert backup.list_backups(backups_dir, prefix="safra-teste") == []
+    assert backup.list_backups(backups_dir, prefix="kobi-teste") == []
 
 
 def test_downgrade_and_upgrade_back_up_existing_data_first(engine, migrations_set, backups_dir):
@@ -56,7 +56,7 @@ def test_downgrade_and_upgrade_back_up_existing_data_first(engine, migrations_se
         assert copy.execute("SELECT value FROM app_meta WHERE key='instalacao'").fetchone() == ("abc",)
     up = migrations.upgrade(engine, migrations_set, backups_dir=backups_dir)
     assert up.after == "0001" and up.backup is not None
-    assert len(backup.list_backups(backups_dir, prefix="safra-teste")) == 2
+    assert len(backup.list_backups(backups_dir, prefix="kobi-teste")) == 2
 
 
 def test_a_database_owned_by_another_service_is_refused(engine, migrations_set, backups_dir):

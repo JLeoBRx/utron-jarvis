@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel, ConfigDict, Field
 
-from safra_foundation.errors import ConfigError
-from safra_foundation.settings import default_data_dir, load_from_env, parse_bool
+from kobi_foundation.errors import ConfigError
+from kobi_foundation.settings import default_data_dir, load_from_env, parse_bool
 
 
 class Exemplo(BaseModel):
@@ -46,6 +46,6 @@ def test_parse_bool_accepts_portuguese_and_english():
 
 
 def test_default_data_dir_per_platform():
-    assert default_data_dir("SAFRA", {"LOCALAPPDATA": r"C:\Users\x\AppData\Local"}, platform="win32").name == "SAFRA"
-    assert default_data_dir("SAFRA", {"XDG_DATA_HOME": "/home/x/.local/share"}, platform="linux") == Path(
-        "/home/x/.local/share/safra")
+    assert default_data_dir("Kobi", {"LOCALAPPDATA": r"C:\Users\x\AppData\Local"}, platform="win32").name == "Kobi"
+    assert default_data_dir("Kobi", {"XDG_DATA_HOME": "/home/x/.local/share"}, platform="linux") == Path(
+        "/home/x/.local/share/kobi")

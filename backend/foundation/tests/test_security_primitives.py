@@ -1,7 +1,7 @@
 import pytest
 
-from safra_foundation.errors import InvalidInput
-from safra_foundation import passwords, tokens
+from kobi_foundation.errors import InvalidInput
+from kobi_foundation import passwords, tokens
 
 FAST = passwords.ScryptParams(n=2 ** 10, r=8, p=1)             # só para os testes que não medem o custo
 GOOD = "uma senha bem comprida 123"

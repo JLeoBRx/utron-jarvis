@@ -5,9 +5,9 @@ com a casca em repouso, amostra por N segundos a memória residente e a CPU de T
 (a casca, o motor web e o Assistant, se ela o iniciou). No fim, encerra a árvore e confere que nada sobrou.
 
 Uso:
-  python desktop/measure_shell.py --name tauri --out resultado.json -- desktop/poc-tauri/target/release/safra-poc-tauri
+  python desktop/measure_shell.py --name tauri --out resultado.json -- desktop/poc-tauri/target/release/kobi-poc-tauri
   python desktop/measure_shell.py --name qt --out resultado.json -- python desktop/poc-qt/shell.py
-Variáveis repassadas à casca: SAFRA_POC_BACKEND, SAFRA_POC_BACKEND_ARGS, SAFRA_POC_BACKEND_PORT.
+Variáveis repassadas à casca: KOBI_POC_BACKEND, KOBI_POC_BACKEND_ARGS, KOBI_POC_BACKEND_PORT.
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ def tree(process: psutil.Process) -> list[psutil.Process]:
 
 
 def measure(command: list[str], *, name: str, idle_seconds: float, timeout: float) -> dict:
-    report_file = Path(tempfile.mkdtemp(prefix="safra-shell-")) / "relatorio.txt"
-    env = {**os.environ, "SAFRA_POC_REPORT": str(report_file)}
+    report_file = Path(tempfile.mkdtemp(prefix="kobi-shell-")) / "relatorio.txt"
+    env = {**os.environ, "KOBI_POC_REPORT": str(report_file)}
     launched = time.perf_counter()
     process = subprocess.Popen([*command, "--self-test"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     root = psutil.Process(process.pid)

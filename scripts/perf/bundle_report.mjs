@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const apps = [["Painel administrativo", "apps/admin/dist"], ["Interface do Assistant", "apps/assistant/dist"]];
+const apps = [["Painel administrativo", "apps/admin/dist"], ["Interface do Assistant", "apps/kobi/dist"]];
 const kind = (name) => (name.endsWith(".js") ? "JavaScript" : name.endsWith(".css") ? "CSS" : name.endsWith(".woff2") ? "fontes" : name.endsWith(".html") ? "HTML" : "outros");
 const report = [];
 for (const [label, dir] of apps) {

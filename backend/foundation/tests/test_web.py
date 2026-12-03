@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from safra_foundation import errors
-from safra_foundation.web import CORRELATION_HEADER, create_base_app
+from kobi_foundation import errors
+from kobi_foundation.web import CORRELATION_HEADER, create_base_app
 
 HOSTS = ("testserver",)
 

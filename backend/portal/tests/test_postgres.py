@@ -1,6 +1,6 @@
 """Banco de produção (AD-04): as migrações e o fluxo principal do CMS rodam sobre PostgreSQL.
 
-Só executa quando ``SAFRA_PORTAL_TEST_POSTGRES_URL`` aponta para um banco de teste descartável (no CI, um contêiner).
+Só executa quando ``KOBI_PORTAL_TEST_POSTGRES_URL`` aponta para um banco de teste descartável (no CI, um contêiner).
 """
 import os
 
@@ -8,18 +8,18 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, text
 
-from safra_foundation import migrations
-from safra_foundation.database import make_engine
-from safra_portal.api.app import create_app
-from safra_portal.config import load_settings
-from safra_portal.domain.models import Base
-from safra_portal.infrastructure import MIGRATIONS
-from safra_portal.infrastructure.db import transaction
+from kobi_foundation import migrations
+from kobi_foundation.database import make_engine
+from kobi_portal.api.app import create_app
+from kobi_portal.config import load_settings
+from kobi_portal.domain.models import Base
+from kobi_portal.infrastructure import MIGRATIONS
+from kobi_portal.infrastructure.db import transaction
 
 from conftest import PASSWORD, page_data
 
-URL = os.environ.get("SAFRA_PORTAL_TEST_POSTGRES_URL", "")
-pytestmark = pytest.mark.skipif(not URL, reason="sem PostgreSQL de teste (defina SAFRA_PORTAL_TEST_POSTGRES_URL)")
+URL = os.environ.get("KOBI_PORTAL_TEST_POSTGRES_URL", "")
+pytestmark = pytest.mark.skipif(not URL, reason="sem PostgreSQL de teste (defina KOBI_PORTAL_TEST_POSTGRES_URL)")
 
 
 @pytest.fixture

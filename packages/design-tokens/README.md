@@ -1,6 +1,6 @@
 # Design tokens
 
-`tokens.json` é a **fonte única** da identidade visual do SAFRA: cores (as sete definidas pelo autor mais as
+`tokens.json` é a **fonte única** da identidade visual do Kobi: cores (as sete definidas pelo autor mais as
 derivadas para acessibilidade), medidas, raios, fontes e tempos de movimento. Também lista os pares de cor em uso
 e o contraste mínimo de cada um.
 

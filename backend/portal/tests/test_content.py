@@ -1,9 +1,9 @@
 import pytest
 from sqlalchemy import select
 
-from safra_portal.domain.blocks import render_inline, validate_blocks
-from safra_portal.domain.models import AuditEvent, Content, ContentVersion, PublicationEvent
-from safra_portal.infrastructure.db import transaction
+from kobi_portal.domain.blocks import render_inline, validate_blocks
+from kobi_portal.domain.models import AuditEvent, Content, ContentVersion, PublicationEvent
+from kobi_portal.infrastructure.db import transaction
 
 from conftest import page_data
 

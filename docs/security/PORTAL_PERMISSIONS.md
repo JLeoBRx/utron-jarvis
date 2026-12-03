@@ -1,6 +1,6 @@
-# Matriz de permissões do SAFRA Portal
+# Matriz de permissões do Kobi Portal
 
-Data: 15/11/2026. Fonte viva: `backend/portal/src/safra_portal/domain/permissions.py`. A migração inicial grava a
+Data: 15/11/2026. Fonte viva: `backend/portal/src/kobi_portal/domain/permissions.py`. A migração inicial grava a
 mesma matriz no banco (`roles`, `permissions`, `role_permissions`) e um teste confere que as duas coincidem.
 As tabelas abaixo foram **geradas a partir do código** (rotas e permissões reais), não escritas à mão.
 
@@ -11,7 +11,7 @@ As tabelas abaixo foram **geradas a partir do código** (rotas e permissões rea
 2. **O papel é lido do banco a cada pedido.** Mudar o papel ou desativar a conta vale no pedido seguinte; o
    navegador não tem como "dizer" o próprio papel.
 3. **Visitante não tem conta.** O site público só lê conteúdo publicado, por um único caminho de leitura.
-4. **Nenhuma conta padrão.** O primeiro administrador é criado no servidor por `safra-portal create-admin`.
+4. **Nenhuma conta padrão.** O primeiro administrador é criado no servidor por `kobi-portal create-admin`.
 5. **Menor privilégio.** Quem edita não publica; quem publica não edita; só o administrador gerencia pessoas,
    exclui conteúdo, mexe na página inicial e nos downloads e lê a auditoria.
 

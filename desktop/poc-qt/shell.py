@@ -1,8 +1,8 @@
-"""SAFRA — casca de comparação em PySide6 + QtWebEngine (a alternativa da decisão AD-07).
+"""Kobi — casca de comparação em PySide6 + QtWebEngine (a alternativa da decisão AD-07).
 
 Faz o mesmo que a prova de conceito em Tauri, para medir as duas com o mesmo instrumento: abre a página local
 (`desktop/poc-ui`), põe o ícone na bandeja com menu, recolhe para a bandeja ao fechar, envia notificação, inicia e
-encerra o Assistant (SAFRA_POC_BACKEND) e, com `--self-test`, grava o relatório em SAFRA_POC_REPORT.
+encerra o Assistant (KOBI_POC_BACKEND) e, com `--self-test`, grava o relatório em KOBI_POC_REPORT.
 
 Uso:  python desktop/poc-qt/shell.py [--self-test]      (requer PySide6-Essentials e PySide6-Addons 6.8)
 """
@@ -42,7 +42,7 @@ class Window(QWebEngineView):
     def __init__(self, self_test: bool) -> None:
         super().__init__()
         self.self_test = self_test
-        self.setWindowTitle("SAFRA — prova de conceito (QtWebEngine)")
+        self.setWindowTitle("Kobi — prova de conceito (QtWebEngine)")
         self.resize(960, 640)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - nome do Qt
@@ -55,10 +55,10 @@ class Window(QWebEngineView):
 
 def main() -> int:
     self_test = "--self-test" in sys.argv
-    port = int(os.environ.get("SAFRA_POC_BACKEND_PORT", "47800"))
+    port = int(os.environ.get("KOBI_POC_BACKEND_PORT", "47800"))
     backend = None
-    if os.environ.get("SAFRA_POC_BACKEND"):
-        backend = subprocess.Popen([os.environ["SAFRA_POC_BACKEND"], *shlex.split(os.environ.get("SAFRA_POC_BACKEND_ARGS", ""))])
+    if os.environ.get("KOBI_POC_BACKEND"):
+        backend = subprocess.Popen([os.environ["KOBI_POC_BACKEND"], *shlex.split(os.environ.get("KOBI_POC_BACKEND_ARGS", ""))])
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(self_test)
     window = Window(self_test)
@@ -66,10 +66,10 @@ def main() -> int:
     tray = None
     if QSystemTrayIcon.isSystemTrayAvailable():
         tray = QSystemTrayIcon(QIcon(str(ICON)), app)
-        tray.setToolTip("SAFRA (prova de conceito)")
+        tray.setToolTip("Kobi (prova de conceito)")
         menu = QMenu()
-        for label, slot in (("Mostrar o SAFRA", lambda: (window.show(), window.raise_(), window.activateWindow())),
-                            ("Enviar notificação de teste", lambda: tray.showMessage("SAFRA", "Notificação de teste da prova de conceito.")),
+        for label, slot in (("Mostrar o Kobi", lambda: (window.show(), window.raise_(), window.activateWindow())),
+                            ("Enviar notificação de teste", lambda: tray.showMessage("Kobi", "Notificação de teste da prova de conceito.")),
                             ("Sair", app.quit)):
             action = QAction(label, menu)
             action.triggered.connect(slot)
@@ -90,12 +90,12 @@ def main() -> int:
             health = backend_health(port)
         notification = "ok" if tray is not None and QSystemTrayIcon.supportsMessages() else "notificação indisponível neste ambiente"
         if tray is not None:
-            tray.showMessage("SAFRA", "Autoteste da casca")
+            tray.showMessage("Kobi", "Autoteste da casca")
         report = {"shell": "qtwebengine", "ready_ms": ready_ms, "page_loaded": ok, "tray": tray_status,
                   "notification": notification, "backend": health, "platform": sys.platform}
         line = "SELFTEST_READY " + json.dumps(report, ensure_ascii=False)
-        if os.environ.get("SAFRA_POC_REPORT"):
-            Path(os.environ["SAFRA_POC_REPORT"]).write_text(line, encoding="utf-8")
+        if os.environ.get("KOBI_POC_REPORT"):
+            Path(os.environ["KOBI_POC_REPORT"]).write_text(line, encoding="utf-8")
         else:
             print(line, flush=True)
 

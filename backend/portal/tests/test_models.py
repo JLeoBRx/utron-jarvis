@@ -2,14 +2,14 @@ import sqlite3
 
 from sqlalchemy import inspect, select, text
 
-from safra_foundation import migrations
-from safra_foundation.database import make_engine, sqlite_path
-from safra_portal.domain import permissions
-from safra_portal.domain.models import Base, Permission, Role, RolePermission
-from safra_portal.infrastructure import MIGRATIONS
-from safra_portal.infrastructure.db import make_session_factory
+from kobi_foundation import migrations
+from kobi_foundation.database import make_engine, sqlite_path
+from kobi_portal.domain import permissions
+from kobi_portal.domain.models import Base, Permission, Role, RolePermission
+from kobi_portal.infrastructure import MIGRATIONS
+from kobi_portal.infrastructure.db import make_session_factory
 
-EXTRA_TABLES = {"safra_service", "alembic_version_portal"}
+EXTRA_TABLES = {"kobi_service", "alembic_version_portal"}
 
 
 def _migrated(settings):

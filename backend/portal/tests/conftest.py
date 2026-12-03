@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from safra_portal.api.app import create_app
-from safra_portal.config import Settings, load_settings
-from safra_portal.infrastructure.db import transaction
+from kobi_portal.api.app import create_app
+from kobi_portal.config import Settings, load_settings
+from kobi_portal.infrastructure.db import transaction
 
 PASSWORD = "senha de teste bem comprida"
 

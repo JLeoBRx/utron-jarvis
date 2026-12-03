@@ -1,7 +1,7 @@
-# Arquitetura alvo do SAFRA
+# Arquitetura alvo do Kobi
 
 Data: 14/11/2026. Descreve o destino da reconstrução. O que já existe em código está marcado na seção 9; o
-resto é plano. Os nomes "Core" e "SAFRA Core" desta versão do texto correspondem ao **SAFRA Assistant**. As decisões citadas (AD-nn) estão em `docs/decisions/ARCHITECTURE_DECISIONS.md`.
+resto é plano. Os nomes "Core" e "Kobi Core" desta versão do texto correspondem ao **Kobi**. As decisões citadas (AD-nn) estão em `docs/decisions/ARCHITECTURE_DECISIONS.md`.
 
 ## 1. Os quatro ambientes e os dois serviços
 
@@ -14,7 +14,7 @@ resto é plano. Os nomes "Core" e "SAFRA Core" desta versão do texto correspond
  │            └───────── contrato da API do Core ───────────│   │         └── API do Portal ───┘         │
  │                          │  só 127.0.0.1                 │   │              │  HTTPS                  │
  │                 ┌────────▼─────────┐                     │   │     ┌────────▼─────────┐               │
- │                 │   SAFRA CORE     │                     │   │     │  SAFRA PORTAL    │               │
+ │                 │   Kobi CORE     │                     │   │     │  Kobi PORTAL    │               │
  │                 │  assistente, voz │                     │   │     │ conteúdo, mídia, │               │
  │                 │  memória, tools  │                     │   │     │ downloads, contas│               │
  │                 └────────┬─────────┘                     │   │     └───┬──────────┬───┘               │
@@ -38,9 +38,9 @@ resto é plano. Os nomes "Core" e "SAFRA Core" desta versão do texto correspond
 ```
 /                                 raiz do repositório = a nova plataforma
 ├── backend/
-│   ├── foundation/               safra_foundation — biblioteca de base, sem domínio (AD-20)
-│   ├── assistant/                safra — SAFRA Assistant (13 módulos, seção 3)
-│   ├── portal/                   safra_portal — SAFRA Portal (seção 5)
+│   ├── foundation/               kobi_foundation — biblioteca de base, sem domínio (AD-20)
+│   ├── assistant/                kobi — Kobi (13 módulos, seção 3)
+│   ├── portal/                   kobi_portal — Kobi Portal (seção 5)
 │   └── requirements.lock         versões com que as suítes passaram
 ├── apps/
 │   └── admin/                    painel administrativo (React + TypeScript), servido pelo Portal em /admin/
@@ -59,7 +59,7 @@ Previsto para as próximas fases, e só quando houver conteúdo: `apps/console` 
 `apps/desktop` (casca escolhida), `packages/contracts` (tipos do contrato da API do Assistant), `deployment/`
 (publicação do Portal e empacotamento do Assistant).
 
-## 3. SAFRA Core: módulos
+## 3. Kobi Core: módulos
 
 | Módulo | Responsabilidade | Não faz |
 |---|---|---|
@@ -86,7 +86,7 @@ passa pelo executor e pelas políticas.
 `ai_gateway`) → plano → `tools` (executor: valida, consulta `security`, pede confirmação se preciso, executa
 com prazo, verifica) → resposta com procedência → evento `response.ready` → interface.
 
-**Pedido de voz.** `voice` (ativação por "Safra" ou tecla de atalho → reconhecimento) → o mesmo caminho do
+**Pedido de voz.** `voice` (ativação por "Kobi" ou tecla de atalho → reconhecimento) → o mesmo caminho do
 texto → síntese → nível de áudio publicado para o símbolo.
 
 **Chamada a modelo.** `intelligence` → `ai_gateway`: classifica a privacidade do conteúdo, escolhe o provedor
@@ -97,7 +97,7 @@ devolve "indisponível".
 segundo plano, memória e ferramentas; (4) sob demanda, voz e modelos locais. A interface mostra o estado real
 de cada etapa.
 
-## 5. SAFRA Portal
+## 5. Kobi Portal
 
 | Parte | Responsabilidade |
 |---|---|
@@ -114,7 +114,7 @@ de cada etapa.
 | Barreira | Como |
 |---|---|
 | Física | o Portal roda noutra máquina e noutro banco; não existe rota para o Core |
-| De código | `safra_portal` só importa a camada de base; conferido por teste |
+| De código | `kobi_portal` só importa a camada de base; conferido por teste |
 | De dados | as rotas públicas consultam por uma única função de repositório, que filtra "publicado e dentro da data" |
 | De autorização | cada rota administrativa declara a permissão exigida; um teste percorre todas as rotas com cada papel e sem sessão |
 | De conteúdo | texto digitado no CMS é higienizado no servidor antes de gravar e ao renderizar; arquivos enviados nunca são executados nem servidos com tipo adivinhado |
@@ -168,8 +168,8 @@ contas, acesso a rascunhos) é entregue em `docs/security/` antes das rotas admi
 | Parte | Situação em 15/11/2026 |
 |---|---|
 | Biblioteca de base | implementada e testada (62 testes) |
-| SAFRA Assistant | configuração, armazenamento (modelo inicial de 11 tabelas), aplicação base, rota de saúde, linha de comando — implementados e testados (32 testes); os demais módulos são só pacotes com a responsabilidade |
-| SAFRA Portal | autenticação, permissões, CMS, mídia, site público, linha de comando — implementados e testados (159 testes + 2 sobre PostgreSQL no CI) |
+| Kobi | configuração, armazenamento (modelo inicial de 11 tabelas), aplicação base, rota de saúde, linha de comando — implementados e testados (32 testes); os demais módulos são só pacotes com a responsabilidade |
+| Kobi Portal | autenticação, permissões, CMS, mídia, site público, linha de comando — implementados e testados (159 testes + 2 sobre PostgreSQL no CI) |
 | Painel administrativo | implementado e testado (15 testes de unidade e componente; 15 etapas de ponta a ponta no navegador) |
 | Isolamento entre serviços e regras do repositório | 23 testes |
 | Casca do desktop | duas provas de conceito; decisão aberta |

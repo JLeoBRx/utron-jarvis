@@ -1,4 +1,4 @@
-/* Painel administrativo do SAFRA: produtividade e clareza. Cores e medidas vêm de tokens.css. */
+/* Painel administrativo do Kobi: produtividade e clareza. Cores e medidas vêm de tokens.css. */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -72,13 +72,14 @@ legend { font-weight: 600; padding: 0; margin-bottom: var(--espaco-3); }
 .tela-cheia { min-height: 100vh; display: grid; place-items: center; padding: var(--espaco-5); }
 .entrada { min-height: 100vh; display: grid; place-items: center; padding: var(--espaco-5); background-image: radial-gradient(700px 380px at 80% -10%, rgba(227, 38, 54, 0.14), transparent 60%); }
 .entrada__caixa { width: 100%; max-width: 400px; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-grande); padding: var(--espaco-6); box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8); }
-.entrada__marca { display: flex; align-items: center; gap: var(--espaco-3); font-weight: 700; letter-spacing: 0.28em; margin-bottom: var(--espaco-5); }
+.entrada__marca { display: flex; align-items: center; gap: var(--espaco-3); font-weight: 700; letter-spacing: 0.28em; margin-bottom: var(--espaco-5); text-transform: uppercase; }
 .entrada__rodape { margin: var(--espaco-4) 0 0; text-align: center; font-size: 0.9rem; }
 
 /* estrutura */
 .painel { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto 1fr; }
 .painel__topo { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--espaco-4); padding: var(--espaco-2) var(--espaco-5); border-bottom: 1px solid var(--cor-borda); background: var(--cor-superficie); position: sticky; top: 0; z-index: 10; }
 .marca { display: inline-flex; align-items: center; gap: var(--espaco-2); color: var(--cor-texto); text-decoration: none; font-weight: 700; letter-spacing: 0.24em; }
+.marca > span { text-transform: uppercase; }
 .marca small { font-weight: 400; letter-spacing: 0.08em; color: var(--cor-texto-secundario); font-size: 0.75rem; text-transform: uppercase; }
 .painel__menu { display: none; }
 .painel__usuario { margin-left: auto; display: flex; align-items: center; gap: var(--espaco-3); }

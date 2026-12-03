@@ -3,10 +3,10 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select, update
 
-from safra_foundation import passwords
-from safra_portal.auth.deps import SESSION_COOKIE
-from safra_portal.domain.models import AuditEvent, Session, User, utcnow
-from safra_portal.infrastructure.db import transaction
+from kobi_foundation import passwords
+from kobi_portal.auth.deps import SESSION_COOKIE
+from kobi_portal.domain.models import AuditEvent, Session, User, utcnow
+from kobi_portal.infrastructure.db import transaction
 
 from conftest import PASSWORD, Portal
 
@@ -39,9 +39,9 @@ def test_login_sets_a_strict_http_only_cookie_scoped_to_the_admin(portal):
 
 
 def test_cookie_is_secure_when_the_site_is_https(tmp_path):
-    from safra_portal.config import load_settings
+    from kobi_portal.config import load_settings
     settings = load_settings(env={}, environment="test", data_dir=tmp_path / "p", log_to_file=False,
-                             public_base_url="https://safra.example")
+                             public_base_url="https://kobi.example")
     portal = Portal(settings)
     try:
         portal.create_user("administrador")
@@ -200,7 +200,7 @@ def test_recovery_revokes_sessions_and_expired_or_replaced_tokens_fail(portal):
                        headers=headers).status_code == 200
     assert editor.get("/auth/session").status_code == 401                                # sessões antigas encerradas
     third = admin.post(f"/users/{editor_id}/recovery-token").json()["recovery_token"]
-    from safra_portal.domain.models import RecoveryToken
+    from kobi_portal.domain.models import RecoveryToken
     with transaction(portal.app.state.session_factory) as db:
         db.execute(update(RecoveryToken).where(RecoveryToken.used_at.is_(None)).values(expires_at=utcnow() - timedelta(seconds=1)))
     assert client.post("/admin/api/auth/recover", json={"token": third, "new_password": "senha nova bem longa 3"},
@@ -218,7 +218,7 @@ def test_changing_the_password_requires_the_current_one_and_ends_other_sessions(
 
 
 def test_production_password_cost_is_the_documented_one(settings):
-    from safra_portal.auth.service import AuthService
+    from kobi_portal.auth.service import AuthService
     production_like = settings.model_copy(update={"environment": "development"})
     assert AuthService(production_like).params == passwords.DEFAULT_PARAMS
     assert (passwords.DEFAULT_PARAMS.n, passwords.DEFAULT_PARAMS.r, passwords.DEFAULT_PARAMS.p) == (2 ** 17, 8, 1)

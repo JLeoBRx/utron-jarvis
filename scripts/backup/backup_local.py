@@ -164,8 +164,13 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _readonly_uri(path: Path) -> str:
+    """URI só leitura válida no Windows (file:///C:/...) e no Linux; espaços e acentos vão codificados."""
+    return path.resolve().as_uri() + "?mode=ro"
+
+
 def sqlite_summary(path: Path) -> dict:
-    con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(_readonly_uri(path), uri=True)
     try:
         integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
         tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
@@ -183,7 +188,7 @@ def sqlite_summary(path: Path) -> dict:
 def copy_sqlite(source: Path, target: Path) -> None:
     """Cópia consistente pela API de backup do SQLite; a origem é aberta só para leitura."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    src = sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True)
+    src = sqlite3.connect(_readonly_uri(source), uri=True)
     dst = sqlite3.connect(target)
     try:
         src.backup(dst)

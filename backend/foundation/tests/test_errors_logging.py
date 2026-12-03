@@ -1,8 +1,8 @@
 import json
 import logging
 
-from safra_foundation import errors
-from safra_foundation.logging import (JsonFormatter, configure_logging, correlation_id, get_logger, mask_secrets,
+from kobi_foundation import errors
+from kobi_foundation.logging import (JsonFormatter, configure_logging, correlation_id, get_logger, mask_secrets,
                                 new_correlation_id)
 
 
@@ -14,14 +14,14 @@ def test_error_payload_has_the_contract_shape():
 
 
 def test_every_error_has_a_distinct_code_and_a_sane_status():
-    kinds = [k for k in vars(errors).values() if isinstance(k, type) and issubclass(k, errors.SafraError)]
+    kinds = [k for k in vars(errors).values() if isinstance(k, type) and issubclass(k, errors.KobiError)]
     codes = [k.code for k in kinds]
     assert len(codes) == len(set(codes)) and len(kinds) >= 12
     assert all(400 <= k.status <= 599 for k in kinds)
 
 
 def _line(record_kwargs=None, **extra):
-    record = logging.LogRecord("safra.teste", logging.INFO, __file__, 1, "evento %s", ("x",), None)
+    record = logging.LogRecord("kobi.teste", logging.INFO, __file__, 1, "evento %s", ("x",), None)
     for key, value in extra.items():
         setattr(record, key, value)
     return json.loads(JsonFormatter().format(record))
@@ -33,7 +33,7 @@ def test_log_line_is_json_with_the_expected_fields():
         entry = _line(user="ana", count=3)
     finally:
         correlation_id.reset(token)
-    assert entry["level"] == "INFO" and entry["logger"] == "safra.teste" and entry["message"] == "evento x"
+    assert entry["level"] == "INFO" and entry["logger"] == "kobi.teste" and entry["message"] == "evento x"
     assert entry["correlation_id"] == "c-abc" and entry["user"] == "ana" and entry["count"] == 3
     assert entry["ts"].endswith("Z")
 
@@ -52,8 +52,8 @@ def test_file_logging_writes_json_lines_and_can_be_reconfigured(tmp_path):
     get_logger("teste").info("primeira", extra={"n": 1})
     configure_logging(level="INFO", logs_dir=tmp_path, console=False)      # reconfigurar não duplica destinos
     get_logger("teste").info("segunda")
-    logging.getLogger("safra").handlers[0].flush()
-    lines = (tmp_path / "safra.jsonl").read_text(encoding="utf-8").splitlines()
+    logging.getLogger("kobi").handlers[0].flush()
+    lines = (tmp_path / "kobi.jsonl").read_text(encoding="utf-8").splitlines()
     assert [json.loads(line)["message"] for line in lines] == ["primeira", "segunda"]
     configure_logging(level="INFO", logs_dir=None, console=False)
 

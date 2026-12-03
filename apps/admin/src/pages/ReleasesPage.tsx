@@ -36,7 +36,7 @@ export function ReleasesPage() {
   };
   return (
     <>
-      <header className="pagina__cabecalho"><h1>Downloads</h1><p>Cadastro de versões do SAFRA para a página pública de downloads.</p></header>
+      <header className="pagina__cabecalho"><h1>Downloads</h1><p>Cadastro de versões do Kobi para a página pública de downloads.</p></header>
       {data && !data.publication_enabled && <Notice tone="atencao"><strong>Publicação bloqueada.</strong> {data.block_reason}</Notice>}
       {message && <Notice tone="sucesso">{message}</Notice>}
       <form className="cartao formulario-envio" onSubmit={submit} aria-label={editing ? "Editar versão" : "Cadastrar versão"}>

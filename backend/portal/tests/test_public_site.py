@@ -36,7 +36,7 @@ def test_security_headers(portal):
     assert "unsafe-inline" not in csp and "unsafe-eval" not in csp and "*" not in csp
     assert headers["x-content-type-options"] == "nosniff" and headers["x-frame-options"] == "DENY"
     assert headers["referrer-policy"] == "strict-origin-when-cross-origin"
-    assert headers["x-safra-correlacao"].startswith("c-")
+    assert headers["x-kobi-correlacao"].startswith("c-")
 
 
 def test_unknown_address_gets_a_real_404_page(portal):
@@ -53,7 +53,7 @@ def test_sitemap_and_robots(portal):
     assert sitemap.headers["content-type"].startswith("application/xml")
     locations = re.findall(r"<loc>([^<]+)</loc>", sitemap.text)
     assert f"{portal.origin}/" in locations and f"{portal.origin}/sobre" in locations
-    assert f"{portal.origin}/atualizacoes/safra-4-comeca-a-reconstrucao" in locations
+    assert f"{portal.origin}/atualizacoes/kobi-ia-dois-projetos-viram-um" in locations
     assert not any("/admin" in location for location in locations)
     robots = portal.public.get("/robots.txt").text
     assert "Disallow: /admin" in robots and f"Sitemap: {portal.origin}/sitemap.xml" in robots
@@ -71,12 +71,12 @@ def test_navigation_shows_only_what_is_published(portal):
 def test_homepage_is_driven_by_the_admin(portal):
     admin = portal.login("administrador")
     home = admin.get("/homepage").json()
-    home["title"], home["subtitle"] = "SAFRA em teste", "Subtítulo alterado pelo painel"
+    home["title"], home["subtitle"] = "Kobi em teste", "Subtítulo alterado pelo painel"
     home["buttons"] = [{"label": "Botão novo", "href": "/sobre"}]
     home["sections"] = [s for s in reversed(home["sections"]) if s["key"] != "security"]
     assert admin.put("/homepage", json=home).status_code == 200
     html = portal.public.get("/").text
-    assert "SAFRA em teste" in html and "Subtítulo alterado pelo painel" in html and "Botão novo" in html
+    assert "Kobi em teste" in html and "Subtítulo alterado pelo painel" in html and "Botão novo" in html
     assert 'id="secao-security"' not in html
     order = re.findall(r'id="secao-([a-z_]+)"', html)
     assert order == [s["key"] for s in home["sections"]]
@@ -97,7 +97,7 @@ def test_site_info_and_contact_are_public_settings(portal):
 
 
 def test_installer_publication_is_blocked_in_code(portal):
-    from safra_portal.cms import releases
+    from kobi_portal.cms import releases
     assert releases.RELEASE_PUBLICATION_ENABLED is False
     admin = portal.login("administrador")
     release = admin.post("/releases", json={"version": "4.0.0-beta.1", "channel": "beta", "notes": "Primeira beta."})
@@ -131,7 +131,7 @@ def test_seed_is_honest_about_what_is_not_ready(portal):
 
 
 def test_admin_shell_reports_when_the_panel_is_not_built(tmp_path):
-    from safra_portal.config import load_settings
+    from kobi_portal.config import load_settings
     from conftest import Portal
     settings = load_settings(env={}, environment="test", data_dir=tmp_path / "p", log_to_file=False,
                              admin_dist=tmp_path / "nao-existe")
@@ -151,7 +151,7 @@ def test_institutional_homepage_has_every_section_in_order(portal):
     positions = [html.index(f'id="secao-{key}"') for key in keys]
     assert positions == sorted(positions)
     assert 'id="titulo-principal"' in html and html.index('id="titulo-principal"') < positions[0]
-    assert "SAFRA Assistant" in html and "SAFRA Portal" in html and "sem ligação" in html
+    assert "Kobi" in html and "Kobi Portal" in html and "sem ligação" in html
     assert "Instaladores ainda não publicados" in html and ".exe" not in html and ".msi" not in html
     assert '<use href="/static/img/icons.svg#' in html and "<script" not in html
 

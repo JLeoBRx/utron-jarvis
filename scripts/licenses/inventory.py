@@ -1,4 +1,4 @@
-"""Inventário de licenças das dependências da nova geração do SAFRA (diretas e transitivas).
+"""Inventário de licenças das dependências da nova geração do Kobi (diretas e transitivas).
 
 Lê o que está INSTALADO/TRAVADO — não o que se imagina usar:
 * Python: os pacotes do ambiente onde este script roda (instale antes: foundation, assistant[dev], portal[dev,postgres]);
@@ -21,11 +21,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "engineering" / "licenses"
-OWN = {"safra-foundation", "safra-assistant", "safra-portal", "safra-poc-tauri"}
+OWN = {"kobi-foundation", "kobi", "kobi-portal", "kobi-poc-tauri"}
 ROLES = {  # papel de cada pacote próprio; a dependência herda o papel de quem a pede
-    "safra-foundation": "Assistant e Portal (execução)",
-    "safra-assistant": "Assistant (execução, distribuído no instalador)",
-    "safra-portal": "Portal (execução no servidor, não distribuído)",
+    "kobi-foundation": "Assistant e Portal (execução)",
+    "kobi": "Assistant (execução, distribuído no instalador)",
+    "kobi-portal": "Portal (execução no servidor, não distribuído)",
 }
 
 
@@ -119,7 +119,7 @@ def rust_rows() -> list[dict]:
     folder = REPO / "desktop" / "poc-tauri"
     data = json.loads(subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked"], cwd=folder,
                                      capture_output=True, text=True, check=True).stdout)
-    root = next(p for p in data["packages"] if p["name"] == "safra-poc-tauri")
+    root = next(p for p in data["packages"] if p["name"] == "kobi-poc-tauri")
     direct = {d["name"] for d in root["dependencies"]}
     rows = []
     for package in data["packages"]:

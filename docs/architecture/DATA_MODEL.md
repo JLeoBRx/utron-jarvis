@@ -1,11 +1,11 @@
 # Modelo de dados
 
-Data: 15/11/2026. São **dois bancos sem nada em comum**: o do SAFRA Assistant (privado, um arquivo SQLite no
-computador do usuário) e o do SAFRA Portal (PostgreSQL em produção; SQLite só em desenvolvimento e teste).
-Cada banco grava na tabela `safra_service` o serviço dono; um serviço recusa o banco do outro.
+Data: 15/11/2026. São **dois bancos sem nada em comum**: o do Kobi (privado, um arquivo SQLite no
+computador do usuário) e o do Kobi Portal (PostgreSQL em produção; SQLite só em desenvolvimento e teste).
+Cada banco grava na tabela `kobi_service` o serviço dono; um serviço recusa o banco do outro.
 
-Fontes: `backend/assistant/src/safra/storage/models.py` e `…/migrations/versions/`;
-`backend/portal/src/safra_portal/domain/models.py` e `…/infrastructure/migrations/versions/`. Um teste em cada
+Fontes: `backend/kobi/src/kobi/storage/models.py` e `…/migrations/versions/`;
+`backend/portal/src/kobi_portal/domain/models.py` e `…/infrastructure/migrations/versions/`. Um teste em cada
 serviço confere que a migração e o modelo descrevem exatamente as mesmas tabelas e colunas.
 
 ## 1. Regras comuns
@@ -21,7 +21,7 @@ serviço confere que a migração e o modelo descrevem exatamente as mesmas tabe
 | Histórico | versões imutáveis de conteúdo, histórico de publicação e auditoria no Portal; atividades e execuções no Assistant |
 | Segredos | nenhuma coluna guarda senha ou *token* em claro: o Portal guarda resumos (scrypt, SHA-256); o Assistant guarda o **nome** da credencial no cofre do sistema |
 
-## 2. SAFRA Assistant (migrações 0001 e 0002)
+## 2. Kobi (migrações 0001 e 0002)
 
 O modelo existe e é testado; os serviços que gravam nestas tabelas chegam nas Fases 4 a 7.
 
@@ -86,7 +86,7 @@ erDiagram
 
 | Tabela | Conteúdo | Destaques |
 |---|---|---|
-| `safra_service` | dono do banco (`assistant`) | criada pela 0001 |
+| `kobi_service` | dono do banco (`assistant`) | criada pela 0001 |
 | `app_meta` | metadados da instalação | 0001 |
 | `settings` | configurações alteráveis em uso | a do processo vem de variáveis de ambiente |
 | `preferences` | preferências do usuário | origem: usuário, aprendida ou importada |
@@ -101,7 +101,7 @@ erDiagram
 **Dados do legado:** a importação (Fase 6) lê o banco antigo em modo só leitura e grava neste banco novo, em
 outra pasta. Mapa tabela a tabela em `docs/architecture/LEGACY_AUDIT.md` §5.1.
 
-## 3. SAFRA Portal (migração 0001)
+## 3. Kobi Portal (migração 0001)
 
 ```mermaid
 erDiagram

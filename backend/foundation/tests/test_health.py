@@ -1,6 +1,6 @@
 import pytest
 
-from safra_foundation.health import HealthRegistry
+from kobi_foundation.health import HealthRegistry
 
 
 def test_all_ok():

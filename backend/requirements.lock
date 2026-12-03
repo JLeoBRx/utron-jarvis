@@ -1,6 +1,6 @@
 # Versões exatas com que as suítes do backend passaram em 15/11/2026 (Python 3.13.18, Linux).
 # Instalação reproduzível: pip install -r backend/requirements.lock
-#   e depois: pip install --no-deps -e backend/foundation -e backend/assistant -e backend/portal
+#   e depois: pip install --no-deps -e backend/foundation -e backend/kobi -e backend/portal
 alembic==1.20.1
 annotated-doc==0.0.6
 annotated-types==0.8.0

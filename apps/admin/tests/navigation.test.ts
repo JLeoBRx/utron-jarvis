@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { visibleNav } from "../src/App";
 import type { Permission } from "../src/types";
 
-// Retrato da matriz do servidor (backend/portal/src/safra_portal/domain/permissions.py). A interface só esconde;
+// Retrato da matriz do servidor (backend/portal/src/kobi_portal/domain/permissions.py). A interface só esconde;
 // quem recusa é o servidor — e os testes do backend conferem isso rota a rota.
 const EDITOR: Permission[] = ["admin.access", "dashboard.read", "content.read", "content.edit", "categories.manage", "media.read", "media.upload", "media.delete"];
 const PUBLICADOR: Permission[] = ["admin.access", "dashboard.read", "content.read", "content.publish", "media.read"];

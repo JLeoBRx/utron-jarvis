@@ -1,5 +1,5 @@
 {
-  "_sobre": "Geometria do símbolo do SAFRA, estudo \"Sulcos\" (docs/design/SYMBOL.md): linhas paralelas levemente curvas — os sulcos de um campo preparado para a safra, vistos de cima — sobre uma placa arredondada com uma camada de profundidade deslocada (2.5D). Abstrato: sem rosto, sem figura, sem anéis luminosos. Fonte única: build.py gera o módulo do React e os arquivos do Portal.",
+  "_sobre": "Geometria do símbolo do Kobi, estudo \"Sulcos\" (docs/design/SYMBOL.md): linhas paralelas levemente curvas — os sulcos de um campo preparado para a safra, vistos de cima — sobre uma placa arredondada com uma camada de profundidade deslocada (2.5D). Abstrato: sem rosto, sem figura, sem anéis luminosos. Fonte única: build.py gera o módulo do React e os arquivos do Portal.",
   "viewBox": "0 0 64 64",
   "profundidade": {"x": 5, "y": 7, "width": 54, "height": 54, "rx": 14},
   "placa": {"x": 3, "y": 3, "width": 54, "height": 54, "rx": 14},

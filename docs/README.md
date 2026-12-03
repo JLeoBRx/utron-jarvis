@@ -1,4 +1,4 @@
-# Documentação do SAFRA — nova geração
+# Documentação do Kobi — nova geração
 
 Situação em 15/11/2026: **Fase 1 concluída; Fase 2 entregue com pendências** (ver o relatório). A documentação
 do legado e do TCC da fase anterior continua em `ULTRON/docs/`.
@@ -30,7 +30,7 @@ Em `ULTRON/docs/especificacao/` (14/11/2026, antes da missão de reconstrução 
 
 | Documento | Uso agora |
 |---|---|
-| `CONTRATO_V1.md` | base da API do SAFRA Core |
+| `CONTRATO_V1.md` | base da API do Kobi Core |
 | `ESPECIFICACAO_DA_INTERFACE.md` | base do design system e do console; será estendida ao portal e ao admin |
 | `REQUISITOS_SAFRA.md` | base dos requisitos; falta acrescentar portal, CMS e gateway de IA |
 | `DECISOES.md`, `PLANO_DE_MIGRACAO.md` | substituídos por `decisions/` e `engineering/MIGRATION_PLAN.md` (a tabela de correspondência está no fim das decisões) |
@@ -38,8 +38,8 @@ Em `ULTRON/docs/especificacao/` (14/11/2026, antes da missão de reconstrução 
 ## Como repetir o que foi medido e testado
 
 ```text
-pip install -e backend/foundation -e "backend/assistant[dev]" -e "backend/portal[dev]"
-(cd backend/foundation && pytest); (cd backend/assistant && pytest); (cd backend/portal && pytest); pytest tests
+pip install -e backend/foundation -e "backend/kobi[dev]" -e "backend/portal[dev]"
+(cd backend/foundation && pytest); (cd backend/kobi && pytest); (cd backend/portal && pytest); pytest tests
 (cd apps/admin && npm ci && npm test && npm run build)
 python scripts/e2e/portal_e2e.py                 ponta a ponta no navegador (exige o painel compilado)
 python scripts/licenses/inventory.py             inventário de licenças

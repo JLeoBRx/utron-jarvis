@@ -20,7 +20,7 @@ export function LoginPage({ onSignedIn }: { onSignedIn: (identity: Identity) => 
   return (
     <main className="entrada">
       <form className="entrada__caixa" onSubmit={submit} aria-labelledby="entrada-titulo">
-        <div className="entrada__marca"><Symbol size={44} /><span>SAFRA</span></div>
+        <div className="entrada__marca"><Symbol size={44} /><span>Kobi</span></div>
         <h1 id="entrada-titulo">Painel administrativo</h1>
         <Field label="E-mail" id="email">
           <input id="email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -54,7 +54,7 @@ export function RecoverPage() {
   return (
     <main className="entrada">
       <form className="entrada__caixa" onSubmit={submit} aria-labelledby="recuperar-titulo">
-        <div className="entrada__marca"><Symbol size={44} /><span>SAFRA</span></div>
+        <div className="entrada__marca"><Symbol size={44} /><span>Kobi</span></div>
         <h1 id="recuperar-titulo">Definir senha</h1>
         {done ? (
           <>

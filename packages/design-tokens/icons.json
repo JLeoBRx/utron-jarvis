@@ -1,5 +1,5 @@
 {
-  "_sobre": "Ícones próprios do SAFRA: traço de 1,5 px numa grade de 24 × 24, pontas e junções arredondadas, sem preenchimento (salvo onde indicado). Cada ícone é uma lista de elementos SVG [tag, atributos]. Fonte única: build.py gera o módulo TypeScript e o arquivo SVG do Portal.",
+  "_sobre": "Ícones próprios do Kobi: traço de 1,5 px numa grade de 24 × 24, pontas e junções arredondadas, sem preenchimento (salvo onde indicado). Cada ícone é uma lista de elementos SVG [tag, atributos]. Fonte única: build.py gera o módulo TypeScript e o arquivo SVG do Portal.",
   "inicio": [["path", {"d": "M4 10.5 12 4l8 6.5V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"}]],
   "conversa": [["path", {"d": "M5 4.5h14a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-7.2L7.5 19.5V16H5a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"}], ["path", {"d": "M8 9h8M8 12h5"}]],
   "historico": [["path", {"d": "M4.5 12a7.5 7.5 0 1 0 2.2-5.3"}], ["path", {"d": "M4.5 4v3.2h3.2"}], ["path", {"d": "M12 8v4.3l2.8 1.8"}]],

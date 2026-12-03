@@ -6,5 +6,5 @@ export { Banner, EmptyState, ErrorState, Skeleton, Spinner, StatusBadge, type To
 export { Card, DataTable, MetricCard, Tabs, type Column } from "./data";
 export { ToastProvider, useToast, type ToastTone } from "./toast";
 export { SideNav, type NavGroup, type NavItem } from "./Nav";
-export { SafraSymbol, SYMBOL_STATE_LABEL, type SymbolState } from "./SafraSymbol";
+export { KobiSymbol, SYMBOL_STATE_LABEL, type SymbolState } from "./KobiSymbol";
 export { useFocusTrap } from "./focus";

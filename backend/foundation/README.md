@@ -1,6 +1,6 @@
-# safra_foundation — biblioteca de base
+# kobi_foundation — biblioteca de base
 
-Código comum ao **SAFRA Assistant** e ao **SAFRA Portal**: formato de erro, logs estruturados, leitura de
+Código comum ao **Kobi** e ao **Kobi Portal**: formato de erro, logs estruturados, leitura de
 configuração, motor do banco, migrações, backup e restauração, guarda de senhas, *tokens*, verificação de saúde e
 a base das aplicações web.
 

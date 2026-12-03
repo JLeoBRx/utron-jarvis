@@ -1,4 +1,4 @@
-// Formas dos dados devolvidos pela API do painel (backend/portal/src/safra_portal/api/admin.py).
+// Formas dos dados devolvidos pela API do painel (backend/portal/src/kobi_portal/api/admin.py).
 
 export type Permission =
   | "admin.access" | "dashboard.read" | "content.read" | "content.edit" | "content.publish" | "content.delete"

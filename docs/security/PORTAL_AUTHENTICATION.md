@@ -1,6 +1,6 @@
-# Autenticação e sessões do SAFRA Portal
+# Autenticação e sessões do Kobi Portal
 
-Data: 15/11/2026. Código: `backend/portal/src/safra_portal/auth/` e `backend/foundation/src/safra_foundation/passwords.py`.
+Data: 15/11/2026. Código: `backend/portal/src/kobi_portal/auth/` e `backend/foundation/src/kobi_foundation/passwords.py`.
 
 ## 1. Conferência com a OWASP
 
@@ -33,12 +33,12 @@ reduzido de propósito (N=2^10) para a suíte não demorar; um teste confere que
 |---|---|---|
 | Senha mínima | 12 caracteres (máximo 256) | `passwords.check_policy` |
 | Conta nova | nasce **sem senha**; quem cria recebe uma vez um código de uso único para o dono definir a própria senha | `POST /users` |
-| Primeiro administrador | só por comando no servidor (`safra-portal create-admin`); a senha é digitada no terminal | `api/cli.py` |
+| Primeiro administrador | só por comando no servidor (`kobi-portal create-admin`); a senha é digitada no terminal | `api/cli.py` |
 | Contas padrão | **nenhuma** | teste `test_a_fresh_portal_has_no_account_at_all` |
 | Falha de entrada | mensagem única ("E-mail ou senha incorretos."), mesmo custo de tempo, para conta inexistente, inativa, sem senha ou bloqueada | `AuthService.login` |
-| Limite por endereço | 10 tentativas em 5 minutos (configurável) | `SAFRA_PORTAL_LOGIN_ATTEMPTS_PER_IP` |
+| Limite por endereço | 10 tentativas em 5 minutos (configurável) | `KOBI_PORTAL_LOGIN_ATTEMPTS_PER_IP` |
 | Bloqueio da conta | após 5 falhas seguidas: 15 min, dobrando a cada nova falha, até 24 h | `LOCKOUT_THRESHOLD`, `LOCKOUT_MINUTES` |
-| Sessão | *token* de 256 bits; banco guarda só o SHA-256; *cookie* `safra_portal_session` com `HttpOnly`, `SameSite=Strict`, `Path=/admin` e `Secure` quando o site é HTTPS | `auth/service.py`, `api/admin.py` |
+| Sessão | *token* de 256 bits; banco guarda só o SHA-256; *cookie* `kobi_portal_session` com `HttpOnly`, `SameSite=Strict`, `Path=/admin` e `Secure` quando o site é HTTPS | `auth/service.py`, `api/admin.py` |
 | Prazos | 30 min sem uso; 12 h no total, mesmo em uso | `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS` |
 | Anti-CSRF | código aleatório por sessão, exigido no cabeçalho `X-CSRF-Token` de todo pedido que altera; `Origin` conferido | `auth/deps.py` |
 | Saída | revoga a sessão no servidor e apaga o *cookie* | `POST /auth/logout` |

@@ -1,6 +1,6 @@
-# SAFRA Portal — backend
+# Kobi Portal — backend
 
-Site público e painel administrativo (CMS). Serviço **independente** do SAFRA Assistant: servidor próprio, banco
+Site público e painel administrativo (CMS). Serviço **independente** do Kobi: servidor próprio, banco
 próprio, sem nenhuma rota, sessão ou credencial em comum.
 
 | Parte | Pasta | Situação |
@@ -19,16 +19,16 @@ Nada foi publicado na internet nem validado fora do CI.
 
 ```text
 pip install -e ../foundation -e ".[dev]"
-safra-portal check                                     valida a configuração e migra o banco
-safra-portal create-admin --email voce@exemplo.com --name "Seu Nome"     pede a senha no terminal
-safra-portal                                           http://127.0.0.1:47900  (painel em /admin/)
+kobi-portal check                                     valida a configuração e migra o banco
+kobi-portal create-admin --email voce@exemplo.com --name "Seu Nome"     pede a senha no terminal
+kobi-portal                                           http://127.0.0.1:47900  (painel em /admin/)
 pytest
 ```
 
 Não existe conta padrão: sem `create-admin`, ninguém entra no painel. O painel (`apps/admin`) precisa ser
 compilado para aparecer em `/admin/`; sem isso, a API funciona e a página avisa.
 
-## Configuração (`SAFRA_PORTAL_*`)
+## Configuração (`KOBI_PORTAL_*`)
 
 | Variável | Padrão | Observação |
 |---|---|---|
