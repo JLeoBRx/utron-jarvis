@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button, ConfirmDialog, EmptyState, ErrorState, Menu, Modal, SearchField, Select, Skeleton, StatusBadge, Switch, TextArea, useToast } from "@kobi/ui";
 
 import { api, messageOf } from "../api";
-import { PageHeader, useCanAct } from "../components";
+import { OriginBadge, PageHeader, useCanAct } from "../components";
 import { formatRelative } from "../format";
 import { useResource, useTitle } from "../hooks";
 import type { Memory, MemoryKind, Project } from "../types";
@@ -117,6 +117,7 @@ export function MemoryPage() {
                 <StatusBadge tone="neutro" icon="categoria">{m.kind_label}</StatusBadge>
                 {m.importance > 0 && <StatusBadge tone="marca" icon="alerta">{IMPORTANCE[m.importance]}</StatusBadge>}
                 {projectName(m.project_id) && <StatusBadge tone="informacao" icon="projetos">{projectName(m.project_id)}</StatusBadge>}
+                <OriginBadge origin={m.origin} label={m.origin_label} />
                 <span className="memoria__acoes">
                   {trash ? (
                     <Button size="pequeno" icon="restaurar" disabled={!canAct} onClick={() => void restore(m)}>Restaurar</Button>
@@ -129,7 +130,7 @@ export function MemoryPage() {
                 </span>
               </div>
               <p className="memoria__conteudo">{m.content}</p>
-              <p className="apoio">Registrada por você · atualizada {formatRelative(m.updated_at)}</p>
+              <p className="apoio">{m.source === "import" ? "Importada" : "Registrada por você"} · atualizada {formatRelative(m.updated_at)}</p>
             </li>
           ))}
         </ul>

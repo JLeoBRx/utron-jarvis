@@ -18,8 +18,8 @@ produto, aproveitando o melhor dos dois. Os originais e os backups ficam preserv
 | 1 | Auditoria dos dois projetos | feita |
 | 2 | Matriz de aproveitamento | feita |
 | 3 | Backups (repositório: manifesto e restauração conferida; computador: ferramenta pronta) | feita no repositório; **dados do computador: falta rodar no Windows** |
-| 4 | Decisão registrada e identidade única (Kobi) na base modular | em andamento |
-| 5 | Migração de conhecimento: memória central e histórico único, com origem e conflitos | em andamento |
+| 4 | Decisão registrada (AD-26, AD-27) e identidade única (Kobi) na base modular | feita: pacotes, comandos, variáveis, interfaces e site renomeados; todas as suítes aprovadas |
+| 5 | Migração de conhecimento: memória central e histórico único, com origem e conflitos | feita e testada (`kobi importar`); ensaiada com um banco escrito pelo próprio código do Jarvis; **falta rodar com os seus dados reais** |
 | 6 | Gerenciador de modelos (Ollama local primeiro, gratuito) | próxima |
 | 7 | Memória central completa (memória pessoal, lembretes, recusa de segredos, busca) | próxima |
 | 8 | Sistema unificado de ferramentas: executor do Jarvis e habilidades, uma a uma | depois |
@@ -28,3 +28,20 @@ produto, aproveitando o melhor dos dois. Os originais e os backups ficam preserv
 | 11 | Validação no seu Windows; só então Jarvis e Safra deixam de ser os sistemas ativos | depois |
 
 A coluna "Situação" é atualizada a cada entrega; nada é marcado como feito sem teste.
+
+## Migração de conhecimento (`kobi importar`)
+
+| O que vem | Do Jarvis | Do Safra |
+|---|---|---|
+| Conversas | pedidos e respostas do histórico de atividades, agrupados por dia, como conversas arquivadas | conversas e mensagens como estavam |
+| Memórias | fatos, episódios, procedimentos, notas, memória pessoal (tarefas, compromissos, ideias… com lembretes), notas de projeto | memórias, inclusive as da lixeira |
+| Projetos | projetos da memória pessoal e das notas de projeto | projetos |
+| Preferências | nome e forma de tratamento; cidade, idioma, editor e navegador viram fatos | as 5 preferências |
+| Atividades | ações, avisos, lembretes e falhas | atividades |
+| Guardados sem destino ainda | objetivos, grafo, automações, análises, consumo de modelos, rede, imagens, auditoria, dados do robô removido | configurações, provedores, ferramentas, eventos de log |
+
+Regras: os originais só são lidos (a importação trabalha sobre uma cópia instantânea); cada registro guarda a origem
+e o vínculo com o registro de onde veio; importar de novo não duplica (e traz só o que for novo); texto que parece
+segredo não entra; valores diferentes para a mesma preferência ou descrição de projeto viram **conflitos**, que você
+resolve no console; antes de gravar, o banco do Kobi é copiado. Sem `--aplicar`, tudo é só simulação.
+

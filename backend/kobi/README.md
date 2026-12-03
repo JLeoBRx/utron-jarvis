@@ -25,3 +25,14 @@ kobi                 inicia a API em http://127.0.0.1:47800
 | `KOBI_API_HOST` | `127.0.0.1` | só endereços deste computador são aceitos |
 | `KOBI_API_PORT` | `47800` | |
 | `KOBI_LOG_LEVEL`, `KOBI_LOG_TO_FILE`, `KOBI_MIGRATE_ON_START` | `INFO`, `true`, `true` | |
+
+## Importar o conhecimento dos projetos anteriores
+
+```text
+kobi importar --detectar                 simulação: mostra o que seria importado, sem gravar nada
+kobi importar --detectar --aplicar       importa (backup do banco do Kobi antes; os originais só são lidos)
+kobi importar --help                     caminho de cada banco de origem e relatório em JSON
+```
+
+Módulo `kobi.migration` (AD-27). Conflitos aparecem no console, em "Conhecimento importado".
+

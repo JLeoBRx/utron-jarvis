@@ -5,12 +5,13 @@ import { formatDuration } from "../format";
 import { useResource, useTitle } from "../hooks";
 import { href } from "../router";
 import type { Activity, AiStatus, ModuleStatus, ProcessSettings, Project, Resources, SystemStatus } from "../types";
+import { ImportsCard } from "./ImportsCard";
 import { activityColumns, HealthList, RESOURCE_REFRESH_MS, ResourceCards } from "./Monitoring";
 
 const MODULE_LABEL: Record<string, string> = {
   core: "Núcleo", storage: "Armazenamento", security: "Segurança", monitoring: "Monitoramento", platform: "Plataforma (Windows)",
   memory: "Memória", ai_gateway: "Gateway de IA", voice: "Voz", communication: "Comunicação", projects: "Projetos",
-  tools: "Ferramentas", intelligence: "Inteligência", api: "API local",
+  tools: "Ferramentas", intelligence: "Inteligência", migration: "Importação de conhecimento", api: "API local",
 };
 
 const moduleColumns: Column<ModuleStatus>[] = [
@@ -72,6 +73,7 @@ export function ConsolePage() {
             error={activity.error} onRetry={activity.reload} empty={{ title: "Nenhuma atividade", icon: "monitoramento" }} />
         </Card>
         <div className="pilha">
+          <ImportsCard />
           <Card title="Projetos ativos" icon="projetos" actions={<a className="link" href={href("/projetos")}>Abrir</a>}>
             {!projects.data ? <Skeleton lines={2} /> : projects.data.length === 0 ? <p className="apoio">Nenhum projeto ativo.</p> : (
               <ul className="lista-simples">{projects.data.slice(0, 6).map((p) => <li key={p.id}><a href={href(`/projetos/${p.id}`)}>{p.name}</a><span className="apoio">{p.conversation_count} conv. · {p.memory_count} mem.</span></li>)}</ul>

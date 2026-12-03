@@ -18,9 +18,12 @@ from kobi_foundation import migrations
 from kobi_foundation.database import sqlite_path
 
 from .. import __version__
-from .. import ai_gateway, api, communication, core, intelligence, memory, monitoring, platform, projects, security, storage, tools, voice
+from .. import (ai_gateway, api, communication, core, intelligence, memory, migration, monitoring, platform, projects,
+               security, storage, tools, voice)
 from ..ai_gateway.status import UNAVAILABLE, gateway_status
 from ..memory import conversations, memories, preferences
+from ..migration import service as migration_service
+from ..migration.sources import ORIGIN_LABELS
 from ..monitoring import activity
 from ..projects import service as project_service
 from ..storage import MIGRATIONS
@@ -31,7 +34,12 @@ from ..tools import catalog
 router = APIRouter(prefix="/api/v1")
 MODULES = {"core": core, "storage": storage, "security": security, "monitoring": monitoring, "platform": platform,
            "memory": memory, "ai_gateway": ai_gateway, "voice": voice, "communication": communication, "projects": projects,
-           "tools": tools, "intelligence": intelligence, "api": api}
+           "tools": tools, "intelligence": intelligence, "migration": migration, "api": api}
+
+
+def _labeled(item: dict[str, Any]) -> dict[str, Any]:
+    """Acrescenta o rótulo da origem (de onde o registro veio) ao que a interface mostra."""
+    return {**item, "origin_label": ORIGIN_LABELS.get(item.get("origin", "kobi"), item.get("origin", ""))}
 
 
 @contextmanager
@@ -111,7 +119,8 @@ class MessageIn(_Body):
 def list_conversations(request: Request, q: str = Query("", max_length=200), archived: bool = False,
                        project_id: int | None = None, limit: int = Query(50, ge=1, le=200)) -> list[dict[str, Any]]:
     with _db(request) as db:
-        return conversations.list_conversations(db, query=q, archived=archived, project_id=project_id, limit=limit)
+        return [_labeled(c) for c in conversations.list_conversations(db, query=q, archived=archived,
+                                                                      project_id=project_id, limit=limit)]
 
 
 @router.post("/conversations", tags=["conversas"], status_code=201)
@@ -125,7 +134,7 @@ def create_conversation(request: Request, body: ConversationIn) -> dict[str, Any
 @router.get("/conversations/{conversation_id}", tags=["conversas"])
 def get_conversation(request: Request, conversation_id: int) -> dict[str, Any]:
     with _db(request) as db:
-        return conversations.get_conversation(db, conversation_id)
+        return _labeled(conversations.get_conversation(db, conversation_id))
 
 
 @router.patch("/conversations/{conversation_id}", tags=["conversas"])
@@ -165,7 +174,7 @@ class ProjectPatch(_Body):
 @router.get("/projects", tags=["projetos"])
 def list_projects(request: Request, status: Literal["active", "archived"] | None = None) -> list[dict[str, Any]]:
     with _db(request) as db:
-        return project_service.list_projects(db, status=status)
+        return [_labeled(p) for p in project_service.list_projects(db, status=status)]
 
 
 @router.post("/projects", tags=["projetos"], status_code=201)
@@ -179,7 +188,7 @@ def create_project(request: Request, body: ProjectIn) -> dict[str, Any]:
 @router.get("/projects/{project_id}", tags=["projetos"])
 def get_project(request: Request, project_id: int) -> dict[str, Any]:
     with _db(request) as db:
-        return project_service.get_project(db, project_id)
+        return _labeled(project_service.get_project(db, project_id))
 
 
 @router.patch("/projects/{project_id}", tags=["projetos"])
@@ -215,7 +224,7 @@ class MemoryPatch(_Body):
 def list_memories(request: Request, kind: MemoryKind | None = None, q: str = Query("", max_length=200),
                   project_id: int | None = None, trash: bool = False) -> list[dict[str, Any]]:
     with _db(request) as db:
-        return memories.list_memories(db, kind=kind, query=q, project_id=project_id, trash=trash)
+        return [_labeled(m) for m in memories.list_memories(db, kind=kind, query=q, project_id=project_id, trash=trash)]
 
 
 @router.post("/memories", tags=["memória"], status_code=201)
@@ -278,3 +287,37 @@ def ai_status(request: Request) -> dict[str, Any]:
 def tools_overview(request: Request) -> dict[str, Any]:
     with _db(request) as db:
         return catalog.overview(db)
+
+
+# ------------------------------------------------------------------ conhecimento importado (AD-27)
+class ResolveIn(_Body):
+    choice: Literal["keep", "incoming"]
+
+
+@router.get("/migration/batches", tags=["importação"], summary="Importações feitas, com o relatório de cada uma")
+def migration_batches(request: Request) -> list[dict[str, Any]]:
+    with _db(request) as db:
+        return migration_service.batches(db)
+
+
+@router.get("/migration/conflicts", tags=["importação"], summary="Conflitos entre origens, para você resolver")
+def migration_conflicts(request: Request, status: Literal["open", "resolved"] = "open") -> list[dict[str, Any]]:
+    with _db(request) as db:
+        return migration_service.conflicts(db, status)
+
+
+@router.post("/migration/conflicts/{conflict_id}/resolve", tags=["importação"])
+def migration_resolve(request: Request, conflict_id: int, body: ResolveIn) -> dict[str, Any]:
+    with _db(request) as db:
+        resolved = migration_service.resolve(db, conflict_id, body.choice)
+        activity.record(db, "importacao", "Conflito de importação resolvido: " +
+                        ("mantido o valor atual" if body.choice == "keep" else "aplicado o valor importado"),
+                        ref_type="import_conflict", ref_id=conflict_id)
+        return resolved
+
+
+@router.get("/migration/archived", tags=["importação"], summary="Registros guardados que ainda não têm destino no Kobi")
+def migration_archived(request: Request) -> list[dict[str, Any]]:
+    with _db(request) as db:
+        return migration_service.archived_summary(db)
+

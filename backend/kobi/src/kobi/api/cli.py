@@ -1,4 +1,5 @@
-"""Linha de comando: ``kobi`` inicia a API local; ``kobi --check`` confere e sai."""
+"""Linha de comando: ``kobi`` inicia a API local; ``kobi --check`` confere e sai; ``kobi importar`` traz a memória e
+o histórico dos projetos anteriores para o banco central (simulação por padrão; ver ``kobi.migration``)."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +12,12 @@ from ..core.config import load_settings
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="kobi", description="Kobi — API local do assistente.")
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["importar"]:
+        from ..migration.cli import main as import_main
+        return import_main(argv[1:])
+    parser = argparse.ArgumentParser(prog="kobi", description="Kobi — API local do assistente. "
+                                     "Para importar os projetos anteriores: kobi importar --help")
     parser.add_argument("--version", action="version", version=f"Kobi {__version__}")
     parser.add_argument("--port", type=int, help="porta da API local (padrão: 47800)")
     parser.add_argument("--check", action="store_true",

@@ -31,7 +31,7 @@ export type Activity = { id: number; kind: string; origin: string; title: string
 
 export type ConversationSummary = {
   id: number; title: string; project_id: number | null; started_at: string; updated_at: string;
-  archived: boolean; message_count: number; preview: string;
+  archived: boolean; message_count: number; preview: string; origin: string; origin_label: string;
 };
 export type Message = { id: number; role: "user" | "assistant" | "system" | "tool"; content: string; provenance: Record<string, unknown>; provider_id: number | null; created_at: string };
 export type Conversation = ConversationSummary & { messages: Message[] };
@@ -39,13 +39,13 @@ export type SendResult = { message: Message; reply: { status: "indisponivel"; co
 
 export type Project = {
   id: number; name: string; description: string; status: "active" | "archived"; created_at: string; updated_at: string;
-  archived_at: string | null; conversation_count: number; memory_count: number;
+  archived_at: string | null; conversation_count: number; memory_count: number; origin: string; origin_label: string;
 };
 
 export type MemoryKind = "fact" | "episode" | "procedure" | "note" | "reminder";
 export type Memory = {
   id: number; kind: MemoryKind; kind_label: string; content: string; project_id: number | null; source: string;
-  importance: number; created_at: string; updated_at: string; deleted_at: string | null;
+  importance: number; created_at: string; updated_at: string; deleted_at: string | null; origin: string; origin_label: string;
 };
 
 export type Preference = { label: string; value: string | boolean; default: string | boolean; choices: string[] | null; source: string; updated_at: string | null };
@@ -62,3 +62,19 @@ export type ToolsOverview = {
   tools: Array<{ name: string; category: string; risk: string; enabled: boolean; description: string }>;
   executions: Array<{ id: number; tool: string; status: string; verified: boolean | null; requested_at: string }>;
 };
+
+export type ImportReport = {
+  origem: string; rotulo: string; arquivo: string; versao_do_esquema: string;
+  criados: Record<"conversas" | "mensagens" | "memorias" | "projetos" | "preferencias" | "atividades" | "registros_arquivados", number>;
+  ja_importados: number; unidos_a_existentes: number; recusados_por_parecer_segredo: number; conflitos: number; avisos: string[];
+};
+export type ImportBatch = {
+  id: number; origin: string; origin_label: string; source_path: string; source_sha256: string; source_version: string;
+  status: string; report: ImportReport; started_at: string; finished_at: string | null;
+};
+export type ImportConflict = {
+  id: number; kind: "preferencia" | "projeto"; key: string; current_value: unknown; incoming_value: unknown;
+  origin: string; origin_label: string; status: "open" | "resolved"; resolution: string; created_at: string;
+};
+export type ArchivedSummary = { origin: string; origin_label: string; table: string; count: number };
+

@@ -34,6 +34,8 @@ npm ci && npm run build                     compila a interface do Kobi e o pain
 
 kobi --check                                valida a configuração, migra o banco central (com backup) e informa a saúde
 kobi                                        interface e API em http://127.0.0.1:47800
+kobi importar --detectar                    simula a importação da memória e do histórico do Jarvis e do Safra
+kobi importar --detectar --aplicar          importa de verdade (backup antes; os bancos de origem só são lidos)
 
 kobi-portal create-admin --email voce@exemplo.com --name "Seu Nome"   primeira conta do Portal (pede a senha)
 kobi-portal                                 site em http://127.0.0.1:47900, painel em /admin/

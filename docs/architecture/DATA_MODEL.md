@@ -101,6 +101,16 @@ erDiagram
 **Dados do legado:** a importação (Fase 6) lê o banco antigo em modo só leitura e grava neste banco novo, em
 outra pasta. Mapa tabela a tabela em `docs/architecture/LEGACY_AUDIT.md` §5.1.
 
+### 2.1 Migração 0003 — importação de conhecimento (AD-27)
+
+| Tabela ou coluna | Conteúdo |
+|---|---|
+| `origin` em `projects`, `conversations`, `memories` | de onde veio o registro: `kobi` ou o código do projeto de origem |
+| `import_batches` | cada importação: origem, arquivo, SHA-256 do arquivo, versão do esquema, relatório |
+| `import_links` | procedência: registro do Kobi ↔ registro de origem; único por (origem, tabela, id) — é o que impede duplicar |
+| `import_conflicts` | informação conflitante entre origens (preferência, descrição de projeto), aberta até você escolher |
+| `imported_records` | registros de origem sem destino no Kobi ainda, guardados inteiros (com segredos redigidos) |
+
 ## 3. Kobi Portal (migração 0001)
 
 ```mermaid

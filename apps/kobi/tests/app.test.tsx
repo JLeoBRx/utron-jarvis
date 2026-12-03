@@ -130,3 +130,49 @@ describe("memória", () => {
     expect(await violations(container)).toEqual([]);
   });
 });
+
+describe("conhecimento importado", () => {
+  const BATCH = { id: 1, origin: "origem-a", origin_label: "Projeto A", source_path: "C:/dados/a.sqlite3", source_sha256: "x", source_version: "7",
+    status: "applied", started_at: "2026-12-03T10:00:00+00:00", finished_at: "2026-12-03T10:00:05+00:00",
+    report: { origem: "origem-a", rotulo: "Projeto A", arquivo: "a", versao_do_esquema: "7", ja_importados: 0, unidos_a_existentes: 1,
+      recusados_por_parecer_segredo: 1, conflitos: 1, avisos: [],
+      criados: { conversas: 2, mensagens: 5, memorias: 9, projetos: 2, preferencias: 2, atividades: 1, registros_arquivados: 3 } } };
+  const CONFLICT = { id: 4, kind: "preferencia", key: "nome", current_value: "Ana Clara", incoming_value: "Ana", origin: "origem-b",
+    origin_label: "Projeto B", status: "open", resolution: "", created_at: "2026-12-03T10:00:05+00:00" };
+
+  it("o console mostra a importação e resolve um conflito pela escolha do usuário", async () => {
+    let resolved = false;
+    const { calls } = installFakeApi((method, path, body) => {
+      if (path === "/migration/batches") return [BATCH];
+      if (path.startsWith("/migration/conflicts") && method === "GET") return resolved ? [] : [CONFLICT];
+      if (path === "/migration/archived") return [{ origin: "origem-a", origin_label: "Projeto A", table: "goals", count: 1 }];
+      if (path === "/migration/conflicts/4/resolve") { resolved = (body as { choice: string }).choice === "incoming"; return { id: 4, status: "resolved", resolution: "incoming" }; }
+      return undefined;
+    });
+    window.location.hash = "#/console";
+    const { container } = render(<App />);
+    expect(await screen.findByText(/2 conversas, 5 mensagens, 9 memórias, 2 projetos/)).toBeTruthy();
+    expect(screen.getByText(/goals \(1\)/)).toBeTruthy();
+    expect(await screen.findByText("Ana Clara")).toBeTruthy();
+    expect(screen.getByText("Do Projeto B")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Usar o importado" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/migration/conflicts/4/resolve")).toBe(true));
+    expect(calls.find((c) => c.path === "/migration/conflicts/4/resolve")?.body).toEqual({ choice: "incoming" });
+    expect(await screen.findByText("Nenhum conflito aberto.")).toBeTruthy();
+  });
+
+  it("conversas importadas mostram de onde vieram; as do próprio Kobi, não", async () => {
+    installFakeApi((method, path) => (method === "GET" && path.startsWith("/conversations?") || path === "/conversations"
+      ? [{ id: 9, title: "Conversas de 12/11/2026", project_id: null, started_at: "2026-11-12T12:00:00+00:00", updated_at: "2026-11-12T12:00:00+00:00",
+          archived: true, message_count: 4, preview: "que horas são?", origin: "origem-a", origin_label: "Projeto A" },
+         { id: 10, title: "Hoje", project_id: null, started_at: "2026-12-03T12:00:00+00:00", updated_at: "2026-12-03T12:00:00+00:00",
+          archived: false, message_count: 1, preview: "oi", origin: "kobi", origin_label: "Kobi" }]
+      : undefined));
+    window.location.hash = "#/conversas";
+    render(<App />);
+    expect(await screen.findByText("veio do Projeto A")).toBeTruthy();
+    expect(screen.queryByText("veio do Kobi")).toBeNull();
+  });
+});
+

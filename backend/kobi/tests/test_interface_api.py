@@ -97,7 +97,7 @@ def test_system_status_resources_settings_and_activity_are_real(client):
     assert status["health"]["status"] == "ok" and status["database"]["revision"] == status["database"]["head"]
     assert status["database"]["counts"]["projects"] == 1 and status["database"]["size_bytes"] > 0
     modules = {m["name"]: m for m in status["modules"]}
-    assert len(modules) == 13
+    assert len(modules) == 14
     assert modules["ai_gateway"]["situacao"] == "planejado" and modules["storage"]["situacao"] == "implementado"
     assert status["ai"]["situacao"] == "nao_implementado"
     resources = client.get("/api/v1/system/resources").json()

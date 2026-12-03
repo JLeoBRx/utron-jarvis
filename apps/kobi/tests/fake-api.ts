@@ -16,7 +16,7 @@ export const STATUS = {
 const AI = { gateway: STATUS.ai, providers: [], selection_allowed: false };
 const PREFS = Object.fromEntries(["nome", "tratamento", "movimento_reduzido", "densidade", "tamanho_texto"].map((k) => [k, { label: k, value: k === "movimento_reduzido" ? false : k === "densidade" ? "confortavel" : k === "tamanho_texto" ? "normal" : "", default: "", choices: k === "densidade" ? ["confortavel", "compacta"] : k === "tamanho_texto" ? ["normal", "grande"] : null, source: "padrao", updated_at: null }]));
 const MESSAGE = { id: 1, role: "user", content: "Olá", provenance: {}, provider_id: null, created_at: "2026-11-16T10:00:00+00:00" };
-const CONVERSATION = { id: 1, title: "Olá", project_id: null, started_at: MESSAGE.created_at, updated_at: MESSAGE.created_at, archived: false, message_count: 1, preview: "Olá" };
+const CONVERSATION = { id: 1, title: "Olá", project_id: null, started_at: MESSAGE.created_at, updated_at: MESSAGE.created_at, archived: false, message_count: 1, preview: "Olá", origin: "kobi", origin_label: "Kobi" };
 
 type Handler = (method: string, path: string, body: unknown, init?: RequestInit) => unknown | Promise<unknown>;
 
@@ -45,6 +45,7 @@ export function installFakeApi(overrides: Handler = () => undefined) {
     if (route === "/tools") return json(200, { executor: { situacao: "nao_implementado", fase: 7, mensagem: "Sem executor." }, tools: [], executions: [] });
     if (route === "/preferences") return json(200, PREFS);
     if (route === "/projects") return json(200, []);
+    if (route === "/migration/batches" || route === "/migration/conflicts" || route === "/migration/archived") return json(200, []);
     if (route === "/memories") return json(200, []);
     if (route === "/conversations" && method === "GET") return json(200, [CONVERSATION]);
     if (route === "/conversations/1") return json(200, { ...CONVERSATION, messages: [MESSAGE] });

@@ -16,7 +16,7 @@ LAYERS = {
     "core": 0,
     "storage": 1, "security": 1,
     "monitoring": 2, "platform": 2, "memory": 2, "ai_gateway": 2, "voice": 2, "communication": 2,
-    "projects": 3, "tools": 3, "intelligence": 3,
+    "projects": 3, "tools": 3, "intelligence": 3, "migration": 3,
     "api": 4,
 }
 SAME_LAYER_ALLOWED = {("security", "storage")}                 # security pode guardar sessões pelo storage
@@ -56,7 +56,7 @@ def _module_of(path: Path) -> str:
     return path.relative_to(SRC / "kobi").parts[0]
 
 
-def test_the_thirteen_modules_exist_and_are_all_layered():
+def test_the_fourteen_modules_exist_and_are_all_layered():
     present = {p.name for p in (SRC / "kobi").iterdir() if p.is_dir() and (p / "__init__.py").exists()}
     assert present == set(LAYERS)
 

@@ -21,7 +21,7 @@ def _dict(db: Session, project: Project) -> dict[str, Any]:
     return {"id": project.id, "name": project.name, "description": project.description, "status": project.status,
             "created_at": project.created_at.isoformat(), "updated_at": project.updated_at.isoformat(),
             "archived_at": project.archived_at.isoformat() if project.archived_at else None,
-            "conversation_count": conversations, "memory_count": memories}
+            "conversation_count": conversations, "memory_count": memories, "origin": project.origin}
 
 
 def _get(db: Session, project_id: int) -> Project:

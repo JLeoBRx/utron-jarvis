@@ -1,6 +1,7 @@
 """Modelo de dados do Assistant (docs/architecture/DATA_MODEL.md). Banco privado e local; datas em UTC.
 
-Nesta fase existe o modelo e a migração. Os serviços que gravam nestas tabelas chegam nas Fases 4 a 7.
+Origem dos dados (AD-27): conversas, memórias e projetos dizem de onde vieram ("kobi" ou o código do projeto de
+origem, definidos em ``kobi.migration.sources``); o vínculo exato com o registro de origem fica em ``import_links``.
 Nenhuma tabela guarda segredo: provedores de IA referenciam a credencial pelo NOME dela no cofre do sistema.
 """
 from __future__ import annotations
@@ -8,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, MetaData, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, MetaData, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 NAMING = {"ix": "ix_%(table_name)s_%(column_0_N_name)s", "uq": "uq_%(table_name)s_%(column_0_N_name)s",
@@ -50,6 +51,7 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
     archived_at: Mapped[datetime | None] = mapped_column(Stamp)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False, default="kobi", server_default="kobi")
 
 
 class AiProvider(Base):
@@ -75,6 +77,7 @@ class Conversation(Base):
     started_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow, index=True)
     archived_at: Mapped[datetime | None] = mapped_column(Stamp)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False, default="kobi", server_default="kobi")
 
 
 class Message(Base):
@@ -102,6 +105,7 @@ class Memory(Base):
     created_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(Stamp)                                # exclusão lógica (lixeira)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False, default="kobi", server_default="kobi")
 
 
 class Tool(Base):
@@ -155,3 +159,63 @@ class LogEvent(Base):
     data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     correlation_id: Mapped[str] = mapped_column(String(32), nullable=False, default="")
     at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
+
+
+# ------------------------------------------------------------------ importação de conhecimento (AD-27)
+class ImportBatch(Base):
+    """Uma importação de um banco de origem: quando, de onde (com o SHA-256 do arquivo) e o relatório."""
+    __tablename__ = "import_batches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False)                           # código da origem
+    source_path: Mapped[str] = mapped_column(Text, nullable=False)
+    source_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_version: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="applied")         # applied | failed
+    report: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    started_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(Stamp)
+
+
+class ImportLink(Base):
+    """Procedência: este registro do Kobi veio daquele registro da origem. Garante que importar de novo não duplica."""
+    __tablename__ = "import_links"
+    __table_args__ = (UniqueConstraint("origin", "source_table", "source_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("import_batches.id", ondelete="CASCADE"), nullable=False, index=True)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False)
+    source_table: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    target_table: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_id: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class ImportConflict(Base):
+    """Informação conflitante entre origens: fica registrada até o usuário escolher. Nada é decidido em silêncio."""
+    __tablename__ = "import_conflicts"
+    __table_args__ = (Index("ix_import_conflicts_status", "status"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("import_batches.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)                             # preferencia | projeto
+    key: Mapped[str] = mapped_column(String(200), nullable=False)
+    current_value: Mapped[Any] = mapped_column(JSON, nullable=True)
+    incoming_value: Mapped[Any] = mapped_column(JSON, nullable=True)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="open")            # open | resolved
+    resolution: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(Stamp)
+
+
+class ImportedRecord(Base):
+    """Registro da origem que ainda não tem destino no Kobi (objetivos, grafo, automações…), guardado inteiro e
+    consultável — nada se perde enquanto o módulo correspondente não existe."""
+    __tablename__ = "imported_records"
+    __table_args__ = (Index("ix_imported_records_origin_source_table", "origin", "source_table"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    batch_id: Mapped[int] = mapped_column(ForeignKey("import_batches.id", ondelete="CASCADE"), nullable=False)
+    origin: Mapped[str] = mapped_column(String(16), nullable=False)
+    source_table: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(Stamp, nullable=False, default=utcnow)
+

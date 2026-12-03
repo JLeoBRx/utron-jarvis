@@ -4,7 +4,7 @@ import { Button, EmptyState, ErrorState, Icon, Menu, Modal, SearchField, Select,
 
 import { useBusy } from "../activity";
 import { ApiError, api, messageOf } from "../api";
-import { NotImplemented, PageHeader, useCanAct } from "../components";
+import { NotImplemented, OriginBadge, PageHeader, useCanAct } from "../components";
 import { formatRelative, formatTime } from "../format";
 import { useResource, useTitle } from "../hooks";
 import { href, navigate } from "../router";
@@ -28,6 +28,7 @@ function ConversationList({ current, conversations, onSearch, query }: { current
                 <span className="conversas__item-titulo">{c.title}</span>
                 <span className="conversas__item-previa">{c.preview || "Sem mensagens"}</span>
                 <span className="apoio">{formatRelative(c.updated_at)} · {c.message_count} {c.message_count === 1 ? "mensagem" : "mensagens"}</span>
+                <OriginBadge origin={c.origin} label={c.origin_label} />
               </a>
             </li>
           ))}

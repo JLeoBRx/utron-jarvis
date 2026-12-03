@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from kobi_foundation import errors
 
 from ..storage.models import Memory, Project, utcnow
+from .privacy import looks_secret
 
 KINDS = {"fact": "Fato", "episode": "Episódio", "procedure": "Procedimento", "note": "Nota", "reminder": "Lembrete"}
 CONTENT_MAX = 5_000
@@ -18,7 +19,8 @@ def memory_dict(memory: Memory) -> dict[str, Any]:
     return {"id": memory.id, "kind": memory.kind, "kind_label": KINDS.get(memory.kind, memory.kind), "content": memory.content,
             "project_id": memory.project_id, "source": memory.source, "importance": memory.importance,
             "created_at": memory.created_at.isoformat(), "updated_at": memory.updated_at.isoformat(),
-            "deleted_at": memory.deleted_at.isoformat() if memory.deleted_at else None}
+            "deleted_at": memory.deleted_at.isoformat() if memory.deleted_at else None, "origin": memory.origin,
+            "data": memory.data}
 
 
 def _get(db: Session, memory_id: int) -> Memory:
@@ -35,6 +37,8 @@ def _validate(db: Session, fields: dict[str, Any]) -> None:
         text = str(fields["content"]).strip()
         if not text or len(text) > CONTENT_MAX:
             raise errors.InvalidInput(f"O conteúdo precisa ter de 1 a {CONTENT_MAX} caracteres.")
+        if looks_secret(text):
+            raise errors.InvalidInput("O Kobi não guarda senhas, códigos, tokens nem dados financeiros na memória.")
         fields["content"] = text
     if fields.get("project_id") is not None and db.get(Project, fields["project_id"]) is None:
         raise errors.InvalidInput("O projeto indicado não existe.")

@@ -31,7 +31,7 @@ def _summary(db: Session, conversation: Conversation) -> dict[str, Any]:
                      .order_by(Message.created_at.desc(), Message.id.desc()).limit(1))
     return {"id": conversation.id, "title": conversation.title or "Conversa sem título", "project_id": conversation.project_id,
             "started_at": _iso(conversation.started_at), "updated_at": _iso(conversation.updated_at),
-            "archived": conversation.archived_at is not None, "message_count": count,
+            "archived": conversation.archived_at is not None, "message_count": count, "origin": conversation.origin,
             "preview": (last.content[:PREVIEW] if last else "")}
 
 

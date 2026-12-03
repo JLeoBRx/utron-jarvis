@@ -10,7 +10,8 @@ _FOREIGN = [part.replace("_", "") for part in ("tar_dis", "noc_tario", "jar_vis"
 FOREIGN_NAMES = re.compile("|".join(_FOREIGN), re.IGNORECASE)
 # Exceção restrita: ferramentas de migração e backup precisam nomear o projeto de origem dos dados (pastas, bancos,
 # rótulos de procedência). Elas não fazem parte da identidade do produto; nenhuma interface ou pacote do Kobi entra aqui.
-MIGRATION_TOOLING = ("tests/backup/", "scripts/backup/", "backend/kobi/src/kobi/migration/", "backend/kobi/tests/migration/")
+MIGRATION_TOOLING = ("tests/backup/", "scripts/backup/", "backend/kobi/src/kobi/migration/", "backend/kobi/tests/migration/",
+                     "backend/kobi/src/kobi/storage/migrations/versions/0003_importacao.py")   # códigos de procedência no banco
 SECRETS = (re.compile(r"\b(sk|pk|rk)-[A-Za-z0-9]{20,}"), re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
            re.compile(r"(?i)\b(password|senha|secret|token|api_key)\s*=\s*[\"'][^\"'\s]{12,}[\"']"))
 TEST_VALUES = ("senha de teste", "senha-que-ninguem-usa", "senha nova", "senha recuperada", "uma senha", "outra senha",

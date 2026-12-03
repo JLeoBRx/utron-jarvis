@@ -191,3 +191,13 @@ html.densidade-compacta .app__conteudo { padding-top: var(--espaco-5); gap: var(
 html.densidade-compacta .pagina, html.densidade-compacta .grade { gap: var(--espaco-3); }
 html.densidade-compacta .ui-cartao { padding: var(--espaco-4); }
 html.densidade-compacta .ui-tabela td { padding: var(--espaco-2) var(--espaco-3); }
+
+/* ------------------------------------------------------------------ conhecimento importado */
+.importacoes { display: grid; gap: var(--espaco-3); }
+.importacoes__titulo { font: var(--tipo-rotulo); margin-top: var(--espaco-2); }
+.conflitos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-3); }
+.conflito { display: grid; gap: var(--espaco-2); padding: var(--espaco-3); border: var(--medida-borda) solid var(--cor-atencao); border-radius: var(--raio-medio); }
+.conflito__titulo { display: flex; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
+.conflito__acoes { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+.conversas__item .ui-selo { justify-self: start; }
+

@@ -57,3 +57,9 @@ export function ConnectionBanner() {
 export function useCanAct(): boolean {
   return useConnection().state === "conectado";
 }
+
+/** De onde o registro veio. Os rótulos vêm da API (a interface não conhece os projetos de origem). */
+export function OriginBadge({ origin, label }: { origin?: string; label?: string }) {
+  if (!origin || origin === "kobi") return null;
+  return <StatusBadge tone="informacao" icon="historico">{`veio do ${label ?? origin}`}</StatusBadge>;
+}

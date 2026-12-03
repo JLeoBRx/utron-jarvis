@@ -24,13 +24,13 @@ def test_migration_and_models_describe_the_same_schema(engine):
     inspector = inspect(engine)
     in_database = {t: {c["name"] for c in inspector.get_columns(t)} for t in inspector.get_table_names()}
     in_models = {t.name: {c.name for c in t.columns} for t in Base.metadata.sorted_tables}
-    assert set(in_database) - EXTRA_TABLES == set(in_models) and len(in_models) == 11
+    assert set(in_database) - EXTRA_TABLES == set(in_models) and len(in_models) == 15
     for table, columns in in_models.items():
         assert in_database[table] == columns, table
 
 
-def test_head_is_0002_and_the_model_can_be_reverted_without_touching_the_foundation(engine, settings):
-    assert migrations.current_revision(engine, MIGRATIONS) == migrations.head_revision(MIGRATIONS) == "0002"
+def test_head_is_0003_and_the_model_can_be_reverted_without_touching_the_foundation(engine, settings):
+    assert migrations.current_revision(engine, MIGRATIONS) == migrations.head_revision(MIGRATIONS) == "0003"
     result = migrations.downgrade(engine, MIGRATIONS, "0001", backups_dir=settings.backups_dir)
     assert result.after == "0001" and result.backup is not None
     tables = set(inspect(engine).get_table_names())
