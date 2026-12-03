@@ -10,6 +10,7 @@ estado exato do Jarvis e do Safra antes de qualquer alteração da fusão.
 | Código, documentação e configuração versionados do **Jarvis** (`ULTRON/`, `JARVIS_FINAL.zip`, `SEGURANCA_BACKUP/`, `README-SEGURANCA.md`, CI do Jarvis) | commit `c5a3c6e3132b698d4405aa291e498dbcc4f92810` do Git | 539 arquivos, 330,0 MB — SHA-256 de cada um em `MANIFESTO.csv` |
 | Código, documentação e configuração versionados do **Safra** (`backend/`, `apps/`, `packages/`, `desktop/`, `docs/`, `scripts/`, `tests/`, CI do Safra, travas) | mesmo commit | 291 arquivos, 1,6 MB |
 | Arquivos da raiz (`README.md`, `CHANGELOG.md`, `.gitignore`) | mesmo commit | 3 arquivos |
+| Código do **JARVIS original** (pasta `JARVIS/`, removida deste ramo no commit `d77db35` e intacta no ramo `main`) | commit `53e5a312ee454a6a1910b61c32ce301b3e38db15` do Git (ramo `main`) | 281 arquivos, 321,7 MB — SHA-256 em `MANIFESTO-JARVIS-ORIGINAL.csv` (acrescentado depois, ainda em 03/12/2026) |
 | **Dados reais** do Jarvis e do Safra (bancos, conversas, memórias, lembretes, configurações, imagens, *logs*) | **só no seu computador** — este repositório nunca recebeu esses dados, e não deve receber | ver §3 |
 | Credenciais (chave da OpenAI e *token* do agente, no Gerenciador de Credenciais do Windows, serviço do Jarvis) | **onde já estão**: a fusão não lê, não move e não apaga | o backup local lista só os nomes |
 
@@ -26,6 +27,7 @@ Cada projeto foi reconstruído do Git numa pasta nova e conferido contra o manif
 | Jarvis | 539 | 539 | 0 | 0 |
 | Safra | 291 | 291 | 0 | 0 |
 | Raiz | 3 | 3 | 0 | 0 |
+| JARVIS original (`main`) | 281 | 281 | 0 | 0 |
 
 Também conferido: o *checkout* atual bate com o manifesto (539 de 539 no Jarvis, com os `.bat` em CRLF, como o
 `.gitattributes` manda), e uma alteração proposital num arquivo restaurado foi detectada.
@@ -35,7 +37,9 @@ python scripts/backup/manifesto.py restaurar --commit c5a3c6e --projeto jarvis -
 python scripts/backup/manifesto.py verificar --manifesto backups/2026-12-03-antes-do-kobi/MANIFESTO.csv --pasta PASTA_NOVA --projeto jarvis
 ```
 
-Restaurar só uma parte, direto pelo Git: `git checkout c5a3c6e -- ULTRON/` (ou qualquer caminho).
+Restaurar só uma parte, direto pelo Git: `git checkout c5a3c6e -- ULTRON/` (ou qualquer caminho). O JARVIS original:
+`python scripts/backup/manifesto.py restaurar --commit 53e5a31 --para PASTA_NOVA`, conferido com
+`MANIFESTO-JARVIS-ORIGINAL.csv`.
 
 ## 3. Dados do seu computador — **falta você rodar**
 

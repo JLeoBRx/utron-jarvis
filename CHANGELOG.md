@@ -8,7 +8,8 @@ Diretriz do autor: um só produto. Detalhes em `docs/kobi/`.
 
 - **Auditoria** independente dos dois projetos (Jarvis: 475 testes aprovados hoje; Safra: 292 + 55) e **matriz de
   aproveitamento** com a comparação das partes duplicadas.
-- **Backups**: manifesto com o SHA-256 dos 833 arquivos do commit `c5a3c6e`, restauração conferida byte a byte;
+- **Backups**: manifesto com o SHA-256 dos 833 arquivos do commit `c5a3c6e` e dos 281 do JARVIS original (ramo
+  `main`), restaurações conferidas byte a byte;
   ferramenta testada para o backup dos dados reais no Windows (`scripts/backup/`).
 - **Identidade única**: a base modular do Safra passa a ser o Kobi (pacotes `kobi`, `kobi_portal`, `kobi_foundation`,
   `@kobi/*`; comandos `kobi` e `kobi-portal`; variáveis `KOBI_*`; dados em `%LOCALAPPDATA%\Kobi`). Decisões AD-25 a AD-27.

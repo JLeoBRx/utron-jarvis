@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Quem é dono de cada caminho. O Jarvis é o legado em ULTRON/ e o que veio junto com ele; o Safra é a nova geração.
-JARVIS_PREFIXES = ("ULTRON/", "SEGURANCA_BACKUP/")
+JARVIS_PREFIXES = ("ULTRON/", "SEGURANCA_BACKUP/", "JARVIS/")          # JARVIS/: o original, no ramo main
 JARVIS_FILES = {"JARVIS_FINAL.zip", "README-SEGURANCA.md", ".github/workflows/jarvis-validation.yml"}
 SAFRA_PREFIXES = ("backend/", "apps/", "packages/", "desktop/", "docs/", "scripts/", "tests/")
 SAFRA_FILES = {".github/workflows/safra-ci.yml", "package.json", "package-lock.json", ".npmrc"}
